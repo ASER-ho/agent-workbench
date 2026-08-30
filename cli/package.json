@@ -1,6 +1,6 @@
 {
   "name": "aw-verify",
-  "version": "0.1.0",
+  "version": "0.1.4",
   "description": "Adversarial verification of AI-agent workspaces: run a trusted recipe against a git workspace and get an immutable, evidence-bound receipt. No Electron, no server.",
   "license": "MIT",
   "type": "commonjs",
