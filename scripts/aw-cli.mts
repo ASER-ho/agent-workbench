@@ -35,7 +35,7 @@ import { buildVerificationReceiptFromExecution } from '../src/shared/verificatio
 import type { VerificationContract } from '../src/shared/verification-types.ts'
 import type { VerificationReceipt } from '../src/shared/verification-receipt-types.ts'
 
-const VERSION = '0.1.0'
+const VERSION = '0.1.4'
 const EXIT = { OK: 0, NOT_VERIFIED: 1, ERROR: 2 } as const
 
 // ─── Shared arg helpers ─────────────────────────────────────────────────────

@@ -2195,7 +2195,7 @@ function buildVerificationReceiptFromExecution(input) {
 }
 
 // scripts/aw-cli.mts
-var VERSION = "0.1.0";
+var VERSION = "0.1.4";
 var EXIT = { OK: 0, NOT_VERIFIED: 1, ERROR: 2 };
 function parseBase(argv) {
   const positional = [];
