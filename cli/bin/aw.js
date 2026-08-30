@@ -2145,6 +2145,54 @@ function buildVerificationReceipt(input) {
     acceptanceDecision: input.acceptanceDecision
   };
 }
+function buildVerificationReceiptFromExecution(input) {
+  const { contract, preview, execution } = input;
+  const evidenceResult = execution.evidence;
+  const unresolvedItems = [];
+  if (execution.subjectChangedDuringVerification) unresolvedItems.push("SUBJECT_CHANGED_DURING_VERIFICATION");
+  if (execution.commandStatus === "TIMEOUT") unresolvedItems.push("EXECUTION_TIMEOUT");
+  if (execution.commandStatus === "CANCELLED") unresolvedItems.push("EXECUTION_CANCELLED");
+  if (execution.commandStatus === "ERROR") unresolvedItems.push("EXECUTION_ERROR");
+  if (!evidenceResult?.fresh) unresolvedItems.push("STALE_EVIDENCE");
+  const criterion = execution.criterion;
+  return buildVerificationReceipt({
+    contract: {
+      contractId: contract.title && contract.title.length > 0 ? contract.title : "contract-untitled",
+      contractDigest: preview.contractDigest,
+      criteria: [{ criterionId: CONTROLLED_VERIFICATION_CRITERION_ID, title: contract.title }]
+    },
+    workspace: { displayId: preview.workspaceDisplayId, repositoryIdentityDigest: preview.repositoryIdentity.displayId },
+    subject: { subjectDigest: execution.subjectBeforeDigest, headOid: null, complete: execution.subjectStable },
+    policy: { policyVersion: "r2b1-v1", policyDigest: preview.policyDigest, freshnessPolicyId: "evidence-freshness-v1" },
+    verification: {
+      recipeType: "node-test-v1",
+      displaySafeCommand: execution.commandPreview,
+      executionStatus: execution.commandStatus,
+      exitCode: execution.exitCode,
+      isolationLevel: execution.isolationLevels[0] ?? "PROCESS_BOUNDARY_ONLY",
+      outputTruncated: execution.stdoutTruncated || execution.stderrTruncated
+    },
+    evidence: evidenceResult ? [{
+      evidenceId: evidenceResult.evidenceId,
+      criterionId: evidenceResult.criterionId,
+      result: evidenceResult.status,
+      valid: evidenceResult.valid,
+      policyDigest: evidenceResult.policyDigest,
+      subjectDigest: evidenceResult.subjectDigest,
+      observedAt: evidenceResult.observedAt,
+      exclusionReason: evidenceResult.valid ? null : "SUBJECT_CHANGED_DURING_VERIFICATION"
+    }] : [],
+    criterionResults: [{
+      criterionId: CONTROLLED_VERIFICATION_CRITERION_ID,
+      verdict: criterion.verdict,
+      ruleId: criterion.ruleId,
+      decisionTrace: criterion.decisionTrace
+    }],
+    overallVerdict: criterion.verdict,
+    unresolvedItems,
+    acceptanceDecision: "NOT_RECORDED"
+  });
+}
 
 // scripts/aw-cli.mts
 var VERSION = "0.1.0";
@@ -2205,52 +2253,10 @@ function parseVerify(argv) {
 }
 function buildReceipt(record) {
   if (record.execution.state !== "executed") return null;
-  const contract = record.contract;
-  const preview = record.preview;
-  const result = record.execution;
-  const evidenceResult = result.evidence;
-  const unresolvedItems = [];
-  if (result.subjectChangedDuringVerification) unresolvedItems.push("SUBJECT_CHANGED_DURING_VERIFICATION");
-  if (result.commandStatus === "TIMEOUT") unresolvedItems.push("EXECUTION_TIMEOUT");
-  if (result.commandStatus === "CANCELLED") unresolvedItems.push("EXECUTION_CANCELLED");
-  if (result.commandStatus === "ERROR") unresolvedItems.push("EXECUTION_ERROR");
-  if (!evidenceResult?.fresh) unresolvedItems.push("STALE_EVIDENCE");
-  return buildVerificationReceipt({
-    contract: {
-      contractId: contract.title && contract.title.length > 0 ? contract.title : "contract-untitled",
-      contractDigest: preview.contractDigest,
-      criteria: [{ criterionId: CONTROLLED_VERIFICATION_CRITERION_ID, title: contract.title }]
-    },
-    workspace: { displayId: preview.workspaceDisplayId, repositoryIdentityDigest: preview.repositoryIdentity.displayId },
-    subject: { subjectDigest: result.subjectBeforeDigest, headOid: null, complete: result.subjectStable },
-    policy: { policyVersion: "r2b1-v1", policyDigest: preview.policyDigest, freshnessPolicyId: "evidence-freshness-v1" },
-    verification: {
-      recipeType: "node-test-v1",
-      displaySafeCommand: result.commandPreview,
-      executionStatus: result.commandStatus,
-      exitCode: result.exitCode,
-      isolationLevel: result.isolationLevels[0] ?? "PROCESS_BOUNDARY_ONLY",
-      outputTruncated: result.stdoutTruncated || result.stderrTruncated
-    },
-    evidence: evidenceResult ? [{
-      evidenceId: evidenceResult.evidenceId,
-      criterionId: evidenceResult.criterionId,
-      result: evidenceResult.status,
-      valid: evidenceResult.valid,
-      policyDigest: evidenceResult.policyDigest,
-      subjectDigest: evidenceResult.subjectDigest,
-      observedAt: evidenceResult.observedAt,
-      exclusionReason: evidenceResult.valid ? null : "SUBJECT_CHANGED_DURING_VERIFICATION"
-    }] : [],
-    criterionResults: [{
-      criterionId: CONTROLLED_VERIFICATION_CRITERION_ID,
-      verdict: result.criterion.verdict,
-      ruleId: result.criterion.ruleId,
-      decisionTrace: result.criterion.decisionTrace
-    }],
-    overallVerdict: result.criterion.verdict,
-    unresolvedItems,
-    acceptanceDecision: "NOT_RECORDED"
+  return buildVerificationReceiptFromExecution({
+    contract: record.contract,
+    preview: record.preview,
+    execution: record.execution
   });
 }
 async function cmdVerify(argv) {
@@ -2340,8 +2346,15 @@ async function cmdInspect(argv) {
   const git = new GitVerificationService({ gitExecutable: args.git });
   const inspection = await git.inspect(cwd, INSPECT_CONTRACT);
   console.log(`git         ${inspection.repository.displayName} branch=${inspection.repository.branch} head=${inspection.repository.head}`);
-  console.log(`  changed     ${inspection.changedCount} (allowed ${inspection.allowedCount} / forbidden ${inspection.forbiddenCount} / outside ${inspection.outsideScopeCount})`);
+  console.log(`  changed     ${inspection.changedCount}`);
   console.log(`  diffDigest  ${inspection.diffDigest.slice(0, 16)}\u2026${inspection.truncated ? " (truncated)" : ""}`);
+  if (inspection.changes.length > 0) {
+    console.log("  changes     (no contract scope; read-only)");
+    for (const change of inspection.changes.slice(0, 20)) {
+      console.log(`    ${change.changeType.padEnd(8)} ${change.path}`);
+    }
+    if (inspection.changes.length > 20) console.log(`    \u2026 and ${inspection.changes.length - 20} more`);
+  }
   const node = resolveNode();
   console.log(`node        ${node.found ? `${node.version} @ ${node.executable}` : `NOT FOUND (${node.reason ?? ""})`}`);
   console.log("\ninspect is read-only; nothing was executed. Run `aw verify <cwd> --contract contract.json` to verify.");

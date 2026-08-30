@@ -11,6 +11,12 @@ import {
   type VerificationReceiptInput
 } from './verification-receipt-types.ts'
 import { sanitizeHandoffText } from './display-sanitize.ts'
+import { CONTROLLED_VERIFICATION_CRITERION_ID } from './controlled-verification-execution-types.ts'
+import type {
+  ControlledVerificationPreview,
+  ControlledVerificationResult
+} from './controlled-verification-execution-types.ts'
+import type { VerificationContract } from './verification-types.ts'
 
 /** Canonical JSON serialization with recursively sorted object keys. */
 export function canonicalReceiptStringify(value: unknown): string {
@@ -128,4 +134,68 @@ export function buildVerificationReceipt(input: VerificationReceiptInput): Verif
     unresolvedItems,
     acceptanceDecision: input.acceptanceDecision
   }
+}
+
+/**
+ * Build the immutable Verification Receipt from a completed controlled
+ * verification execution. Shared by the desktop IPC and the `aw` CLI so the
+ * record->receipt mapping lives in exactly one place.
+ *
+ * Input is typed as an executed result; callers guard on `state === 'executed'`
+ * before calling. Pure mapping over main-owned, already-sanitized data.
+ */
+export interface ReceiptFromExecutionInput {
+  contract: VerificationContract
+  preview: Pick<ControlledVerificationPreview, 'contractDigest' | 'workspaceDisplayId' | 'repositoryIdentity' | 'policyDigest'>
+  execution: Extract<ControlledVerificationResult, { state: 'executed' }>
+}
+
+export function buildVerificationReceiptFromExecution(input: ReceiptFromExecutionInput): VerificationReceipt {
+  const { contract, preview, execution } = input
+  const evidenceResult = execution.evidence
+  const unresolvedItems: string[] = []
+  if (execution.subjectChangedDuringVerification) unresolvedItems.push('SUBJECT_CHANGED_DURING_VERIFICATION')
+  if (execution.commandStatus === 'TIMEOUT') unresolvedItems.push('EXECUTION_TIMEOUT')
+  if (execution.commandStatus === 'CANCELLED') unresolvedItems.push('EXECUTION_CANCELLED')
+  if (execution.commandStatus === 'ERROR') unresolvedItems.push('EXECUTION_ERROR')
+  if (!evidenceResult?.fresh) unresolvedItems.push('STALE_EVIDENCE')
+
+  const criterion = execution.criterion
+  return buildVerificationReceipt({
+    contract: {
+      contractId: contract.title && contract.title.length > 0 ? contract.title : 'contract-untitled',
+      contractDigest: preview.contractDigest,
+      criteria: [{ criterionId: CONTROLLED_VERIFICATION_CRITERION_ID, title: contract.title }]
+    },
+    workspace: { displayId: preview.workspaceDisplayId, repositoryIdentityDigest: preview.repositoryIdentity.displayId },
+    subject: { subjectDigest: execution.subjectBeforeDigest, headOid: null, complete: execution.subjectStable },
+    policy: { policyVersion: 'r2b1-v1', policyDigest: preview.policyDigest, freshnessPolicyId: 'evidence-freshness-v1' },
+    verification: {
+      recipeType: 'node-test-v1',
+      displaySafeCommand: execution.commandPreview,
+      executionStatus: execution.commandStatus,
+      exitCode: execution.exitCode,
+      isolationLevel: execution.isolationLevels[0] ?? 'PROCESS_BOUNDARY_ONLY',
+      outputTruncated: execution.stdoutTruncated || execution.stderrTruncated
+    },
+    evidence: evidenceResult ? [{
+      evidenceId: evidenceResult.evidenceId,
+      criterionId: evidenceResult.criterionId,
+      result: evidenceResult.status,
+      valid: evidenceResult.valid,
+      policyDigest: evidenceResult.policyDigest,
+      subjectDigest: evidenceResult.subjectDigest,
+      observedAt: evidenceResult.observedAt,
+      exclusionReason: evidenceResult.valid ? null : 'SUBJECT_CHANGED_DURING_VERIFICATION'
+    }] : [],
+    criterionResults: [{
+      criterionId: CONTROLLED_VERIFICATION_CRITERION_ID,
+      verdict: criterion.verdict,
+      ruleId: criterion.ruleId,
+      decisionTrace: criterion.decisionTrace
+    }],
+    overallVerdict: criterion.verdict,
+    unresolvedItems,
+    acceptanceDecision: 'NOT_RECORDED'
+  })
 }

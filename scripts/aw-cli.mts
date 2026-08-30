@@ -31,8 +31,7 @@ import { createWorkspaceBinding } from '../src/engine/workspace-foundation/sessi
 import { GitVerificationService } from '../src/engine/git-verification.ts'
 import { resolveNode } from '../src/engine/trusted-tool-resolver.ts'
 import { VerificationExportService } from '../src/engine/verification-export-service.ts'
-import { buildVerificationReceipt } from '../src/shared/verification-receipt-builder.ts'
-import { CONTROLLED_VERIFICATION_CRITERION_ID } from '../src/shared/controlled-verification-execution-types.ts'
+import { buildVerificationReceiptFromExecution } from '../src/shared/verification-receipt-builder.ts'
 import type { VerificationContract } from '../src/shared/verification-types.ts'
 import type { VerificationReceipt } from '../src/shared/verification-receipt-types.ts'
 
@@ -104,59 +103,15 @@ function parseVerify(argv: string[]): VerifyArgs {
 
 /**
  * Build the immutable Verification Receipt from the manager's completed record.
- * Mirrors buildReceiptFromCompleted (src/main/ipc/controlled-verification.ts),
- * which cannot be imported here because that module imports `app` from electron.
- * Pure mapping over main-owned, already-sanitized data.
+ * Delegates to the shared builder (also used by the desktop IPC), so the
+ * record->receipt mapping lives in exactly one place.
  */
 function buildReceipt(record: NonNullable<ReturnType<ControlledVerificationManager['getCompletedVerification']>>): VerificationReceipt | null {
   if (record.execution.state !== 'executed') return null
-  const contract = record.contract
-  const preview = record.preview
-  const result = record.execution
-  const evidenceResult = result.evidence
-  const unresolvedItems: string[] = []
-  if (result.subjectChangedDuringVerification) unresolvedItems.push('SUBJECT_CHANGED_DURING_VERIFICATION')
-  if (result.commandStatus === 'TIMEOUT') unresolvedItems.push('EXECUTION_TIMEOUT')
-  if (result.commandStatus === 'CANCELLED') unresolvedItems.push('EXECUTION_CANCELLED')
-  if (result.commandStatus === 'ERROR') unresolvedItems.push('EXECUTION_ERROR')
-  if (!evidenceResult?.fresh) unresolvedItems.push('STALE_EVIDENCE')
-
-  return buildVerificationReceipt({
-    contract: {
-      contractId: contract.title && contract.title.length > 0 ? contract.title : 'contract-untitled',
-      contractDigest: preview.contractDigest,
-      criteria: [{ criterionId: CONTROLLED_VERIFICATION_CRITERION_ID, title: contract.title }]
-    },
-    workspace: { displayId: preview.workspaceDisplayId, repositoryIdentityDigest: preview.repositoryIdentity.displayId },
-    subject: { subjectDigest: result.subjectBeforeDigest, headOid: null, complete: result.subjectStable },
-    policy: { policyVersion: 'r2b1-v1', policyDigest: preview.policyDigest, freshnessPolicyId: 'evidence-freshness-v1' },
-    verification: {
-      recipeType: 'node-test-v1',
-      displaySafeCommand: result.commandPreview,
-      executionStatus: result.commandStatus,
-      exitCode: result.exitCode,
-      isolationLevel: result.isolationLevels[0] ?? 'PROCESS_BOUNDARY_ONLY',
-      outputTruncated: result.stdoutTruncated || result.stderrTruncated
-    },
-    evidence: evidenceResult ? [{
-      evidenceId: evidenceResult.evidenceId,
-      criterionId: evidenceResult.criterionId,
-      result: evidenceResult.status,
-      valid: evidenceResult.valid,
-      policyDigest: evidenceResult.policyDigest,
-      subjectDigest: evidenceResult.subjectDigest,
-      observedAt: evidenceResult.observedAt,
-      exclusionReason: evidenceResult.valid ? null : 'SUBJECT_CHANGED_DURING_VERIFICATION'
-    }] : [],
-    criterionResults: [{
-      criterionId: CONTROLLED_VERIFICATION_CRITERION_ID,
-      verdict: result.criterion.verdict,
-      ruleId: result.criterion.ruleId,
-      decisionTrace: result.criterion.decisionTrace
-    }],
-    overallVerdict: result.criterion.verdict,
-    unresolvedItems,
-    acceptanceDecision: 'NOT_RECORDED'
+  return buildVerificationReceiptFromExecution({
+    contract: record.contract,
+    preview: record.preview,
+    execution: record.execution
   })
 }
 
@@ -263,8 +218,17 @@ async function cmdInspect(argv: string[]): Promise<number> {
   const git = new GitVerificationService({ gitExecutable: args.git })
   const inspection = await git.inspect(cwd, INSPECT_CONTRACT)
   console.log(`git         ${inspection.repository.displayName} branch=${inspection.repository.branch} head=${inspection.repository.head}`)
-  console.log(`  changed     ${inspection.changedCount} (allowed ${inspection.allowedCount} / forbidden ${inspection.forbiddenCount} / outside ${inspection.outsideScopeCount})`)
+  console.log(`  changed     ${inspection.changedCount}`)
   console.log(`  diffDigest  ${inspection.diffDigest.slice(0, 16)}…${inspection.truncated ? ' (truncated)' : ''}`)
+  // No contract scope is applied during inspect (it is read-only), so the
+  // allowed/forbidden split is meaningless here; list the actual changes instead.
+  if (inspection.changes.length > 0) {
+    console.log('  changes     (no contract scope; read-only)')
+    for (const change of inspection.changes.slice(0, 20)) {
+      console.log(`    ${change.changeType.padEnd(8)} ${change.path}`)
+    }
+    if (inspection.changes.length > 20) console.log(`    … and ${inspection.changes.length - 20} more`)
+  }
 
   // Tool availability (read-only).
   const node = resolveNode()

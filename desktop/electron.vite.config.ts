@@ -16,7 +16,7 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()],
     resolve: { alias: SHARED_ALIAS },
     build: {
-      outDir: 'out/main',
+      outDir: resolve(__dirname, 'out/main'),
       rollupOptions: {
         input: {
           index: resolve(__dirname, 'main/index.ts')
@@ -28,7 +28,7 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()],
     resolve: { alias: SHARED_ALIAS },
     build: {
-      outDir: 'out/preload',
+      outDir: resolve(__dirname, 'out/preload'),
       rollupOptions: {
         input: {
           index: resolve(__dirname, 'preload/index.ts')
