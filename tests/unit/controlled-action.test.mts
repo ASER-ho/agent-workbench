@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { ControlledActionManager, sanitizeForShare } from '../../src/main/services/controlled-action.ts'
+import { ControlledActionManager, sanitizeForShare } from '../../src/engine/controlled-action.ts'
 import type { SessionSnapshot } from '../../src/shared/session-types.ts'
 
 function runningSession(id = 'session-1'): SessionSnapshot {
@@ -198,9 +198,9 @@ test('Stage C approval expires and invalidates when the active Session changes',
 })
 
 test('Stage C runtime locale and preload keep action copy and inputs inside fixed contracts', () => {
-  const runtimeLocale = readFileSync('src/renderer/contexts/LocaleContext.tsx', 'utf8')
-  const preload = readFileSync('src/preload/index.ts', 'utf8')
-  const handler = readFileSync('src/main/ipc/action.ts', 'utf8')
+  const runtimeLocale = readFileSync('desktop/renderer/contexts/LocaleContext.tsx', 'utf8')
+  const preload = readFileSync('desktop/preload/index.ts', 'utf8')
+  const handler = readFileSync('desktop/main/ipc/action.ts', 'utf8')
   assert.equal((runtimeLocale.match(/"action\.title"/g) ?? []).length, 2)
   assert.match(preload, /propose: \(input: \{ actionType: ActionType; workspaceLabel: string \}\)/)
   assert.doesNotMatch(preload, /actionType: ActionType;[^}]*executable|actionType: ActionType;[^}]*content/)

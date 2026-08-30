@@ -9,7 +9,7 @@ import {
   type IpcFrameLike,
   type IpcSenderLike,
   type IpcWindowLike
-} from '../../src/main/ipc/ipc-sender-policy.ts'
+} from '../../desktop/main/ipc/ipc-sender-policy.ts'
 
 function fixture(): {
   event: IpcEventLike
@@ -66,7 +66,7 @@ test('trusted IPC sender accepts only the bound window top frame at its current 
 })
 
 test('all production IPC handlers use the trusted wrapper', () => {
-  const ipcDir = join(process.cwd(), 'src', 'main', 'ipc')
+  const ipcDir = join(process.cwd(), 'desktop', 'main', 'ipc')
   for (const name of readdirSync(ipcDir)) {
     if (!name.endsWith('.ts') || name === 'trusted-ipc.ts') continue
     const source = readFileSync(join(ipcDir, name), 'utf8')

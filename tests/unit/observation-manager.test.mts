@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { ObservationManager } from '../../src/main/services/observation/observation-manager.ts'
+import { ObservationManager } from '../../desktop/main/services/observation/observation-manager.ts'
 
 function createManager(root: string): ObservationManager {
   return new ObservationManager({

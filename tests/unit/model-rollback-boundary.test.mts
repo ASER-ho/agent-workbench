@@ -15,7 +15,7 @@ import {
   isManagedSnapshotName,
   resolveManagedSnapshotPath,
   validateManagedSnapshotTarget
-} from '../../src/main/utils/model-snapshot.ts'
+} from '../../src/utils/model-snapshot.ts'
 
 function fixture(): {
   root: string
@@ -123,8 +123,8 @@ test('symbolic links and realpath escapes are rejected deterministically', () =>
 })
 
 test('IPC contract exposes only managed snapshot names to the renderer', () => {
-  const apiSource = readFileSync(join(process.cwd(), 'src/main/ipc/api.ts'), 'utf8')
-  const preloadSource = readFileSync(join(process.cwd(), 'src/preload/index.ts'), 'utf8')
+  const apiSource = readFileSync(join(process.cwd(), 'desktop/main/ipc/api.ts'), 'utf8')
+  const preloadSource = readFileSync(join(process.cwd(), 'desktop/preload/index.ts'), 'utf8')
   assert.match(apiSource, /resolveManagedSnapshotPath\(getBackupDir\(\), payload\?\.snapshotName\)/)
   assert.doesNotMatch(apiSource, /path:\s*fullPath/)
   assert.doesNotMatch(apiSource, /readFileSync\(payload/)

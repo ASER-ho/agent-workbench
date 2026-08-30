@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createInspectionGuard, sameWorkspace } from '../../src/renderer/components/editors/inspection-guard.ts'
+import { createInspectionGuard, sameWorkspace } from '../../desktop/renderer/components/editors/inspection-guard.ts'
 
 test('freshness guard accepts the current request and rejects stale ones', () => {
   const guard = createInspectionGuard()

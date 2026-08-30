@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { HookInstaller, readInstalledHookEndpoint } from '../../src/main/services/observation/hook-installer.ts'
+import { HookInstaller, readInstalledHookEndpoint } from '../../desktop/main/services/observation/hook-installer.ts'
 
 function setup(settings?: Record<string, unknown>): { root: string; settingsPath: string; backupPath: string; installer: HookInstaller } {
   const root = mkdtempSync(join(tmpdir(), 'aw-hook-'))

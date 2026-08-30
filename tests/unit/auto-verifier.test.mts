@@ -4,13 +4,13 @@ import {
   AutoVerifier,
   cwdEquals,
   type AutoVerificationAuditEntry
-} from '../../src/main/services/observation/auto-verifier.ts'
-import type { CompletedVerificationRecord, ControlledVerificationManager } from '../../src/main/services/controlled-verification-manager.ts'
+} from '../../desktop/main/services/observation/auto-verifier.ts'
+import type { CompletedVerificationRecord, ControlledVerificationManager } from '../../src/engine/controlled-verification-manager.ts'
 import type { VerificationContract } from '../../src/shared/verification-types.ts'
-import type { WorkspaceBinding } from '../../src/main/services/workspace-foundation/workspace-types.ts'
-import type { RememberedContractSnapshot } from '../../src/main/services/observation/contract-store.ts'
-import type { RegisteredRecipe } from '../../src/main/services/observation/recipe-registry-types.ts'
-import type { ObservedAgentEventInternal } from '../../src/main/services/observation/agent-events.ts'
+import type { WorkspaceBinding } from '../../src/engine/workspace-foundation/workspace-types.ts'
+import type { RememberedContractSnapshot } from '../../desktop/main/services/observation/contract-store.ts'
+import type { RegisteredRecipe } from '../../desktop/main/services/observation/recipe-registry-types.ts'
+import type { ObservedAgentEventInternal } from '../../desktop/main/services/observation/agent-events.ts'
 
 const CONTRACT: VerificationContract = { title: 't', goal: 'g', allowedPaths: ['src'], forbiddenPaths: [], acceptanceCriteria: ['a'], knownRisks: [] }
 const END_EVENT: ObservedAgentEventInternal = { agentKind: 'claude-code', event: 'session:end', sessionId: 'complete-agent-session-id', cwd: 'C:\\proj', displayPath: 'proj', transcriptPath: null, timestamp: 1, raw: {} }

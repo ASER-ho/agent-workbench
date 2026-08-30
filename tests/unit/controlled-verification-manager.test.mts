@@ -9,9 +9,9 @@ import {
   buildAllowlistedEnv,
   ControlledVerificationManager,
   type ControlledVerificationManagerOptions
-} from '../../src/main/services/controlled-verification-manager.ts'
+} from '../../src/engine/controlled-verification-manager.ts'
 import type { ControlledVerificationPreview } from '../../src/shared/controlled-verification-execution-types.ts'
-import { resolveWhereGitExecutable } from '../../src/main/services/git-verification.ts'
+import { resolveWhereGitExecutable } from '../../src/engine/git-verification.ts'
 import type { VerificationContract } from '../../src/shared/verification-types.ts'
 
 let cachedGit: string | null = null
@@ -480,7 +480,7 @@ test('MAJOR: concurrent confirms of the same confirmationId execute exactly once
   const fx = fixture()
   try {
     writeTest(fx, 'slow.test.mjs', SLOW_TEST)
-    const { VerificationSubjectSnapshotService } = await import('../../src/main/services/verification-subject-snapshot.ts')
+    const { VerificationSubjectSnapshotService } = await import('../../src/engine/verification-subject-snapshot.ts')
     const realService = new VerificationSubjectSnapshotService({ gitExecutable: fx.git })
 
     // Deferred snapshot service: preview capture runs immediately; once the test

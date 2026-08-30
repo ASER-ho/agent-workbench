@@ -23,7 +23,7 @@ test('E2E fixture root isolates every workspace path in a temporary directory', 
     process.env[E2E_FLAG] = '1'
     process.env[FIXTURE_ROOT] = fixtureRoot
 
-    const paths = await import(`../../src/main/utils/paths.ts?fixture=${Date.now()}`)
+    const paths = await import(`../../src/utils/paths.ts?fixture=${Date.now()}`)
     const workspaceRoot = join(fixtureRoot, 'workspace')
 
     assert.equal(paths.getWorkspaceRoot(), workspaceRoot)
@@ -53,7 +53,7 @@ test('no configuration fails explicitly instead of accessing a developer path', 
   try {
     delete process.env[E2E_FLAG]
     delete process.env[FIXTURE_ROOT]
-    const paths = await import(`../../src/main/utils/paths.ts?unconfigured=${Date.now()}`)
+    const paths = await import(`../../src/utils/paths.ts?unconfigured=${Date.now()}`)
     assert.throws(() => paths.getWorkspaceRoot(), /not configured/i)
   } finally {
     restoreEnvironment(originalFlag, originalRoot)
@@ -68,7 +68,7 @@ test('runtime configuration accepts absolute temporary paths and selected worksp
   try {
     delete process.env[E2E_FLAG]
     delete process.env[FIXTURE_ROOT]
-    const paths = await import(`../../src/main/utils/paths.ts?runtime=${Date.now()}`)
+    const paths = await import(`../../src/utils/paths.ts?runtime=${Date.now()}`)
     const configuredWorkspace = join(root, 'workspace')
     const selectedWorkspace = join(root, 'selected-workspace')
 
@@ -97,12 +97,12 @@ test('relative fixture and runtime paths are rejected', async () => {
   try {
     process.env[E2E_FLAG] = '1'
     process.env[FIXTURE_ROOT] = '..\\relative-fixture'
-    const fixturePaths = await import(`../../src/main/utils/paths.ts?invalid-fixture=${Date.now()}`)
+    const fixturePaths = await import(`../../src/utils/paths.ts?invalid-fixture=${Date.now()}`)
     assert.throws(() => fixturePaths.getWorkspaceRoot(), /not configured/i)
 
     delete process.env[E2E_FLAG]
     delete process.env[FIXTURE_ROOT]
-    const runtimePaths = await import(`../../src/main/utils/paths.ts?invalid-runtime=${Date.now()}`)
+    const runtimePaths = await import(`../../src/utils/paths.ts?invalid-runtime=${Date.now()}`)
     assert.throws(() => runtimePaths.configureWorkspacePaths({
       workspaceRoot: 'relative-workspace',
       settingsGlobalPath: join(root, 'settings.json'),

@@ -1,0 +1,27 @@
+{
+  "name": "aw-verify",
+  "version": "0.1.0",
+  "description": "Adversarial verification of AI-agent workspaces: run a trusted recipe against a git workspace and get an immutable, evidence-bound receipt. No Electron, no server.",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "aw": "./bin/aw.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "verification",
+    "audit",
+    "receipt"
+  ]
+}

@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { isUncOrDevicePath } from '../../src/main/services/workspace-foundation/path-validation.ts'
-import { createWorkspaceBinding, getSelectedWorkspaceBinding } from '../../src/main/services/workspace-foundation/session-workspace.ts'
-import { clearWorkspace, getWorkspaceSelectionStatus, setWorkspacePath, verifyWorkspacePath } from '../../src/main/services/workspace-foundation/workspace-selection.ts'
+import { isUncOrDevicePath } from '../../src/engine/workspace-foundation/path-validation.ts'
+import { createWorkspaceBinding, getSelectedWorkspaceBinding } from '../../src/engine/workspace-foundation/session-workspace.ts'
+import { clearWorkspace, getWorkspaceSelectionStatus, setWorkspacePath, verifyWorkspacePath } from '../../src/engine/workspace-foundation/workspace-selection.ts'
 
 test('isUncOrDevicePath rejects UNC, extended, and device paths', () => {
   assert.equal(isUncOrDevicePath('\\\\server\\share\\x'), true, 'UNC')

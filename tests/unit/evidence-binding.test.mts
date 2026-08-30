@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { evaluateCriterion } from '../../src/shared/criterion-evaluator.ts'
 import type { EvaluationRequest, PolicyDescriptor, SubjectSnapshot } from '../../src/shared/evaluation-types.ts'
-import { digestPolicyDescriptor, digestSubjectSnapshot } from '../../src/main/utils/evidence-digest.ts'
+import { digestPolicyDescriptor, digestSubjectSnapshot } from '../../src/utils/evidence-digest.ts'
 
 const POLICY: PolicyDescriptor = {
   policyVersion: 'r2b1-v1',

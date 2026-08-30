@@ -28,8 +28,8 @@ test('public product source and current documentation contain no legacy brand id
 
 test('package and runtime identity are aligned to Agent Workbench', () => {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
-  const mainSource = readFileSync('src/main/index.ts', 'utf8')
-  const secretStoreSource = readFileSync('src/main/services/secret-store.ts', 'utf8')
+  const mainSource = readFileSync('desktop/main/index.ts', 'utf8')
+  const secretStoreSource = readFileSync('desktop/main/services/secret-store.ts', 'utf8')
 
   assert.equal(pkg.name, 'agent-workbench-desktop')
   assert.equal(pkg.build.productName, 'Agent Workbench')

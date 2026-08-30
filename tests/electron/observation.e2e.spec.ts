@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import { resolveWhereGitExecutable } from '../../src/main/services/git-verification'
+import { resolveWhereGitExecutable } from '../../src/engine/git-verification'
 
 let app: ElectronApplication | undefined
 let page: Page

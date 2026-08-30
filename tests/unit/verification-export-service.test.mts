@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { VerificationExportService, type ExportKind } from '../../src/main/services/verification-export-service.ts'
+import { VerificationExportService, type ExportKind } from '../../src/engine/verification-export-service.ts'
 import { buildVerificationReceipt } from '../../src/shared/verification-receipt-builder.ts'
 import { renderHandoffMarkdown } from '../../src/shared/handoff-markdown.ts'
 import type { VerificationReceiptInput, VerificationReceipt } from '../../src/shared/verification-receipt-types.ts'
@@ -236,9 +236,9 @@ test('MAJOR4: missing AGENT_WORKBENCH_E2E flag never uses the test dir', async (
 
 test('MAJOR4: production IPC wiring passes Electron packaged state explicitly (no bare construction)', () => {
   // Static proof of the real production creation path in
-  // src/main/ipc/controlled-verification.ts. The renderer can never control the
+  // desktop/main/ipc/controlled-verification.ts. The renderer can never control the
   // packaged flag or the E2E export dir; only the Main process may inject them.
-  const ipcSource = readFileSync('src/main/ipc/controlled-verification.ts', 'utf8')
+  const ipcSource = readFileSync('desktop/main/ipc/controlled-verification.ts', 'utf8')
 
   // `app` must come from Electron Main so packaged state cannot be spoofed.
   assert.match(ipcSource, /import\s*\{[^}]*\bapp\b[^}]*\}\s*from\s*'electron'/)

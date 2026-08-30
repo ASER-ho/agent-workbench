@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import {
   trustedExecutableCandidate, resolveNode, resolveClaude, resolveNpm,
   persistToolOverrides, loadToolOverrides, __setToolOverrideDir
-} from '../../src/main/services/trusted-tool-resolver.ts'
+} from '../../src/engine/trusted-tool-resolver.ts'
 
 function tempToolDir(): { root: string; nodeExe: string; npmCmd: string; claudeExe: string } {
   const root = mkdtempSync(join(tmpdir(), 'aw-tools-'))

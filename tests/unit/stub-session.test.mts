@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { AgentSessionManager } from '../../src/main/services/agent-session.ts'
+import { AgentSessionManager } from '../../desktop/main/services/agent-session.ts'
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 

@@ -146,8 +146,8 @@ before(async () => {
   dir = mkdtempSync(join(tmpdir(), 'aw-result-wb-'))
   const result = await build({
     entryPoints: {
-      ResultWorkbench: join(process.cwd(), 'src', 'renderer', 'components', 'result', 'ResultWorkbench.tsx'),
-      ResultInspectorContent: join(process.cwd(), 'src', 'renderer', 'components', 'result', 'ResultInspectorContent.tsx')
+      ResultWorkbench: join(process.cwd(), 'desktop', 'renderer', 'components', 'result', 'ResultWorkbench.tsx'),
+      ResultInspectorContent: join(process.cwd(), 'desktop', 'renderer', 'components', 'result', 'ResultInspectorContent.tsx')
     },
     outdir: dir,
     outExtension: { '.js': '.mjs' },

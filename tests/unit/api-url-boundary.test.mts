@@ -7,9 +7,9 @@ import {
   buildApiEndpoint,
   isStoredApiBindingAllowed,
   normalizeApiBaseUrl
-} from '../../src/main/utils/api-url.ts'
-import { createArchiveInvocation } from '../../src/main/utils/archive-command.ts'
-import { locateExecutable, readExecutableVersion } from '../../src/main/utils/external-command.ts'
+} from '../../src/utils/api-url.ts'
+import { createArchiveInvocation } from '../../src/utils/archive-command.ts'
+import { locateExecutable, readExecutableVersion } from '../../src/utils/external-command.ts'
 
 test('API base URLs allow HTTPS and loopback HTTP only', () => {
   assert.equal(normalizeApiBaseUrl('https://api.example.com/v1/'), 'https://api.example.com/v1')
@@ -53,8 +53,8 @@ test('stored secret references remain bound to their saved base URL', () => {
 })
 
 test('production API handler imports and applies the stored binding policy', () => {
-  const source = readFileSync(join(process.cwd(), 'src', 'main', 'ipc', 'api.ts'), 'utf8')
-  assert.match(source, /from '..\/utils\/api-url'/)
+  const source = readFileSync(join(process.cwd(), 'desktop', 'main', 'ipc', 'api.ts'), 'utf8')
+  assert.match(source, /from '[^']*utils\/api-url'/)
   assert.match(source, /isStoredApiBindingAllowed\(/)
   assert.match(source, /buildApiEndpoint\(/)
 })
@@ -70,7 +70,7 @@ test('archive compression passes paths out-of-band instead of interpolating Powe
   assert.equal(invocation.env.AGENT_WORKBENCH_ARCHIVE_DESTINATION, zipPath)
   assert.throws(() => createArchiveInvocation('relative', zipPath), /absolute/)
 
-  const source = readFileSync(join(process.cwd(), 'src', 'main', 'ipc', 'package.ts'), 'utf8')
+  const source = readFileSync(join(process.cwd(), 'desktop', 'main', 'ipc', 'package.ts'), 'utf8')
   assert.match(source, /createArchiveInvocation\(sourceDir, zipPath\)/)
   assert.match(source, /spawn\('powershell\.exe', invocation\.args/)
   assert.match(source, /env: invocation\.env/)
@@ -84,7 +84,7 @@ test('external command discovery never interpolates discovered paths into a shel
   assert.equal(readExecutableVersion('relative-tool.exe').ok, false)
 
   // maintenance.ts still uses locateExecutable/readExecutableVersion safely.
-  const maintenance = readFileSync(join(process.cwd(), 'src', 'main', 'ipc', 'maintenance.ts'), 'utf8')
+  const maintenance = readFileSync(join(process.cwd(), 'desktop', 'main', 'ipc', 'maintenance.ts'), 'utf8')
   assert.doesNotMatch(maintenance, /execSync/)
   assert.doesNotMatch(maintenance, /cmd\s+\/c/i)
   assert.match(maintenance, /locateExecutable\(/)
@@ -93,7 +93,7 @@ test('external command discovery never interpolates discovered paths into a shel
   // diagnostics.ts now resolves tools through the Trusted Tool Resolver, which
   // is equally shell-safe (spawnSync, shell:false) and never interpolates a
   // discovered path into a shell. No PATH-only locateExecutable remains.
-  const diagnostics = readFileSync(join(process.cwd(), 'src', 'main', 'services', 'diagnostics.ts'), 'utf8')
+  const diagnostics = readFileSync(join(process.cwd(), 'desktop', 'main', 'services', 'diagnostics.ts'), 'utf8')
   assert.doesNotMatch(diagnostics, /execSync/)
   assert.doesNotMatch(diagnostics, /cmd\s+\/c/i)
   assert.doesNotMatch(diagnostics, /locateExecutable\(/)
@@ -102,7 +102,7 @@ test('external command discovery never interpolates discovered paths into a shel
 
 
 test('runtime provider binds stored secrets to the saved normalized endpoint', () => {
-  const source = readFileSync(join(process.cwd(), 'src', 'main', 'ipc', 'runtime.ts'), 'utf8')
+  const source = readFileSync(join(process.cwd(), 'desktop', 'main', 'ipc', 'runtime.ts'), 'utf8')
   assert.match(source, /normalizeApiBaseUrl\(req\.baseUrl\)/)
   assert.match(source, /isStoredApiBindingAllowed\(/)
   assert.match(source, /readSavedApiBinding\(\)/)

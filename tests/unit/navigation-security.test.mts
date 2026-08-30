@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { isAllowedExternalUrl } from '../../src/main/utils/navigation-security.ts'
+import { isAllowedExternalUrl } from '../../src/utils/navigation-security.ts'
 
 test('external URL policy allows only credential-free HTTPS URLs', () => {
   assert.equal(isAllowedExternalUrl('https://example.com/docs?q=agent#workbench'), true)
@@ -28,7 +28,7 @@ test('external URL policy allows only credential-free HTTPS URLs', () => {
 })
 
 test('main window enables sandbox and blocks renderer navigation', () => {
-  const source = readFileSync(join(process.cwd(), 'src', 'main', 'index.ts'), 'utf8')
+  const source = readFileSync(join(process.cwd(), 'desktop', 'main', 'index.ts'), 'utf8')
 
   assert.match(source, /sandbox:\s*true/)
   assert.match(source, /webContents\.on\('will-navigate'[\s\S]*?event\.preventDefault\(\)/)

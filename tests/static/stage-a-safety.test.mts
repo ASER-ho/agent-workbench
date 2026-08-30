@@ -7,9 +7,9 @@ const root = resolve(import.meta.dirname, '..', '..')
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
 
 test('Stage A visible controls do not retain known hard-coded Chinese copy', () => {
-  const settings = read('src/renderer/components/editors/SettingsEditor.tsx')
-  const sidebar = read('src/renderer/components/layout/Sidebar.tsx')
-  const terminal = read('src/renderer/components/layout/TerminalPanel.tsx')
+  const settings = read('desktop/renderer/components/editors/SettingsEditor.tsx')
+  const sidebar = read('desktop/renderer/components/layout/Sidebar.tsx')
+  const terminal = read('desktop/renderer/components/layout/TerminalPanel.tsx')
 
   for (const literal of [
     "setDiagError('诊断失败:",
@@ -32,26 +32,26 @@ test('locale changes do not retrigger Project Capsule or readiness IPC loads', (
   // All data-loading surfaces load once on mount (no `t`-dependence in the
   // load callback), so a locale switch never retriggers IPC.
   for (const path of [
-    'src/renderer/components/editors/ProjectCapsule.tsx',
-    'src/renderer/components/editors/ReadyCheckPanel.tsx',
-    'src/renderer/components/editors/LaunchConfirmation.tsx',
-    'src/renderer/components/views/WorkspaceDesk.tsx'
+    'desktop/renderer/components/editors/ProjectCapsule.tsx',
+    'desktop/renderer/components/editors/ReadyCheckPanel.tsx',
+    'desktop/renderer/components/editors/LaunchConfirmation.tsx',
+    'desktop/renderer/components/views/WorkspaceDesk.tsx'
   ]) assert.doesNotMatch(read(path), /useCallback\([\s\S]*?\}, \[t\]\)/, `${path} reloads when locale changes`)
 
   // The workspace home (WorkspaceDesk) loads real data once; the Environment
   // view (in AppShell) guards its diagnostics run with an in-flight ref so a
   // locale switch never retriggers IPC.
-  const shell = read('src/renderer/components/layout/AppShell.tsx')
+  const shell = read('desktop/renderer/components/layout/AppShell.tsx')
   assert.match(shell, /inFlightRef\.current/)
 
-  const terminal = read('src/renderer/components/layout/TerminalPanel.tsx')
+  const terminal = read('desktop/renderer/components/layout/TerminalPanel.tsx')
   assert.doesNotMatch(terminal, /\}, \[t\]\)/, 'TerminalPanel reloads or recreates xterm when locale changes')
   assert.match(terminal, /addEventListener\('agent-workbench:capsule-updated'/)
-  assert.match(read('src/renderer/components/editors/ProjectCapsule.tsx'), /dispatchEvent\(new Event\('agent-workbench:capsule-updated'\)\)/)
+  assert.match(read('desktop/renderer/components/editors/ProjectCapsule.tsx'), /dispatchEvent\(new Event\('agent-workbench:capsule-updated'\)\)/)
 })
 
 test('Stage A secret display uses one fixed mask and exposes no key fragments', () => {
-  const api = read('src/main/ipc/api.ts')
+  const api = read('desktop/main/ipc/api.ts')
   assert.match(api, /function derivePrefix[\s\S]*return '\*{8}'/)
   assert.doesNotMatch(api, /key\.slice\s*\(/)
   assert.doesNotMatch(api, /np\s*=\s*oc\[['"]apiKeyPrefix['"]\]/)
@@ -60,7 +60,7 @@ test('Stage A secret display uses one fixed mask and exposes no key fragments', 
 })
 
 test('Stage A dynamic IPC messages are mapped to locale-owned copy', () => {
-  const settings = read('src/renderer/components/editors/SettingsEditor.tsx')
+  const settings = read('desktop/renderer/components/editors/SettingsEditor.tsx')
   // Removed surfaces (API / Provider / Share / Claude detection) must not resurface
   // raw backend messages.
   assert.doesNotMatch(settings, /setTestResult\(r\.message\)/)
@@ -69,14 +69,14 @@ test('Stage A dynamic IPC messages are mapped to locale-owned copy', () => {
   // Remaining dynamic-message surfaces use locale-owned copy, not raw backend text
   // (the Integrity Check surface that used settings.integrityCheckFailed was
   // removed in the Settings cutover; AppShell below still exercises this rule).
-  const shell = read('src/renderer/components/layout/AppShell.tsx')
+  const shell = read('desktop/renderer/components/layout/AppShell.tsx')
   assert.match(shell, /diag\.failed/)
-  const desk = read('src/renderer/components/views/WorkspaceDesk.tsx')
+  const desk = read('desktop/renderer/components/views/WorkspaceDesk.tsx')
   assert.doesNotMatch(desk, /\{error\}/, 'WorkspaceDesk must not render a raw backend error string')
 })
 
 test('Stage A capsule notes are sanitized before storage and on legacy load', () => {
-  const capsule = read('src/main/ipc/capsule.ts')
+  const capsule = read('desktop/main/ipc/capsule.ts')
   assert.match(capsule, /function sanitizeFreeText/)
   assert.match(capsule, /function redactCredentialLike/)
   assert.match(capsule, /const safeNotes = sanitizeFreeText\(rawNotes\)/)
@@ -86,25 +86,25 @@ test('Stage A capsule notes are sanitized before storage and on legacy load', ()
 })
 
 test('Stage A terminal launch gates use native disabled controls', () => {
-  const terminal = read('src/renderer/components/layout/TerminalPanel.tsx')
+  const terminal = read('desktop/renderer/components/layout/TerminalPanel.tsx')
   assert.match(terminal, /disabled=\{!canReview\}/)
   assert.doesNotMatch(terminal, /window\.api\.terminal\.start\s*\(/)
 
-  const preload = read('src/preload/index.ts')
+  const preload = read('desktop/preload/index.ts')
   assert.doesNotMatch(preload, /start: \(\) => ipcRenderer\.invoke\(IPC_CHANNELS\.TERMINAL_START\)/)
-  const legacyTerminal = read('src/main/ipc/terminal.ts')
+  const legacyTerminal = read('desktop/main/ipc/terminal.ts')
   assert.doesNotMatch(legacyTerminal, /processManager\.start\s*\(/)
 })
 
 test('Stage A renderer cannot start an Agent and contains no remote release mutator', () => {
   const rendererFiles = [
-    'src/renderer/components/editors/DiagnosticsPanel.tsx',
-    'src/renderer/components/editors/LaunchConfirmation.tsx',
-    'src/renderer/components/editors/ProjectCapsule.tsx',
-    'src/renderer/components/editors/ReadyCheckPanel.tsx',
-    'src/renderer/components/editors/SettingsEditor.tsx',
-    'src/renderer/components/layout/Sidebar.tsx',
-    'src/renderer/components/layout/TerminalPanel.tsx'
+    'desktop/renderer/components/editors/DiagnosticsPanel.tsx',
+    'desktop/renderer/components/editors/LaunchConfirmation.tsx',
+    'desktop/renderer/components/editors/ProjectCapsule.tsx',
+    'desktop/renderer/components/editors/ReadyCheckPanel.tsx',
+    'desktop/renderer/components/editors/SettingsEditor.tsx',
+    'desktop/renderer/components/layout/Sidebar.tsx',
+    'desktop/renderer/components/layout/TerminalPanel.tsx'
   ]
   const source = rendererFiles.map(read).join('\n')
   assert.doesNotMatch(source, /window\.api\.terminal\.start\s*\(/)
@@ -115,8 +115,8 @@ test('Stage A Verification readiness does not read legacy API config in the acti
   // MAJOR-2: the 0.1.2 Verification path (local controlled node --test) needs no
   // Provider/API key, so the active Project Desk / Environment readiness must not
   // call api.loadConfig() nor re-render the cut-over API-key copy.
-  const desk = read('src/renderer/components/views/WorkspaceDesk.tsx')
-  const ready = read('src/renderer/components/editors/ReadyCheckPanel.tsx')
+  const desk = read('desktop/renderer/components/views/WorkspaceDesk.tsx')
+  const ready = read('desktop/renderer/components/editors/ReadyCheckPanel.tsx')
   for (const label of ['WorkspaceDesk', 'ReadyCheckPanel']) {
     const src = label === 'WorkspaceDesk' ? desk : ready
     assert.doesNotMatch(src, /window\.api\.api\.loadConfig/, `${label} still reads legacy API config`)
@@ -128,13 +128,13 @@ test('Stage A Verification readiness does not read legacy API config in the acti
 test('Stage A Settings and Readiness use theme-aware, product-aligned surfaces', () => {
   // Human-smoke findings: the active Settings must not keep the legacy
   // source-integrity dev tool, the stale About branding, or dark-only styles.
-  const settings = read('src/renderer/components/editors/SettingsEditor.tsx')
+  const settings = read('desktop/renderer/components/editors/SettingsEditor.tsx')
   assert.doesNotMatch(settings, /maintenance\.integrityCheck|maintenance\.integrityRepair/, 'Settings still wires the legacy integrity dev tool')
   assert.doesNotMatch(settings, /settings\.integrity/, 'Settings still renders the Integrity Check section')
   assert.doesNotMatch(settings, /xterm\.js|node-pty/, 'About still shows the legacy terminal stack')
   assert.doesNotMatch(settings, /0\.1\.0/, 'About still shows a stale version')
 
-  const ready = read('src/renderer/components/editors/ReadyCheckPanel.tsx')
+  const ready = read('desktop/renderer/components/editors/ReadyCheckPanel.tsx')
   assert.doesNotMatch(ready, /bg-gray-900|text-gray-200|border-gray-800|bg-gray-950|text-\[9px\]/, 'ReadyCheckPanel still uses dark-only hardcoded styling')
   assert.match(ready, /var\(--bg-secondary\)/, 'ReadyCheckPanel not theme-driven')
 })

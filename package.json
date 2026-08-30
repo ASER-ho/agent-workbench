@@ -12,16 +12,19 @@
     "url": "https://github.com/ASER-ho/agent-workbench/issues"
   },
   "homepage": "https://github.com/ASER-ho/agent-workbench",
-  "main": "./out/main/index.js",
+  "bin": {
+    "aw": "./cli/bin/aw.js"
+  },
+  "main": "./desktop/out/main/index.js",
   "scripts": {
     "test": "node scripts/run-all-tests.mjs",
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "preview": "electron-vite preview",
+    "dev": "electron-vite dev -c desktop/electron.vite.config.ts",
+    "build": "electron-vite build -c desktop/electron.vite.config.ts",
+    "preview": "electron-vite preview -c desktop/electron.vite.config.ts",
     "postinstall": "node scripts/verify-node-pty-prebuild.mjs",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
-    "smoke": "playwright test smoke.spec.ts",
+    "smoke": "playwright test tests/smoke.spec.ts",
     "test:paths": "node --experimental-strip-types --no-warnings --test tests/unit/fixture-paths.test.mts",
     "test:fs": "node --experimental-strip-types --no-warnings --test tests/unit/fs-ipc-boundary.test.mts",
     "test:session": "node --experimental-strip-types --no-warnings --test tests/unit/stub-session.test.mts",
@@ -29,12 +32,12 @@
     "test:rollback": "node --experimental-strip-types --no-warnings --test tests/unit/model-rollback-boundary.test.mts",
     "test:result-workbench": "node --experimental-strip-types --no-warnings --test tests/unit/result-workbench.test.mts",
     "test:readiness": "node --experimental-strip-types --no-warnings --test tests/unit/readiness-rules.test.mts",
-    "test:electron": "playwright test -c playwright.electron.config.ts",
+    "test:electron": "playwright test -c desktop/playwright.electron.config.ts",
     "test:static": "node --experimental-strip-types --no-warnings --test tests/static/stage-a-safety.test.mts tests/static/stage-d-release.test.mts tests/static/private-path-scan.test.mts tests/static/brand-scan.test.mts tests/static/browser-smoke-harness.test.mts tests/static/credential-shape-scan.test.mts tests/static/tool-resolution-scan.test.mts",
     "test:tools": "node --experimental-strip-types --no-warnings --test tests/unit/trusted-tool-resolver.test.mts",
-    "test:privacy": "node scripts/private-path-scan.mjs src out",
+    "test:privacy": "node scripts/private-path-scan.mjs src desktop",
     "test:brand": "node --experimental-strip-types --no-warnings --test tests/static/brand-scan.test.mts",
-    "dev:renderer": "electron-vite dev --rendererOnly",
+    "dev:renderer": "electron-vite dev --rendererOnly -c desktop/electron.vite.config.ts",
     "test:smoke-harness": "node --experimental-strip-types --no-warnings --test tests/static/browser-smoke-harness.test.mts",
     "test:credentials": "node --experimental-strip-types --no-warnings --test tests/static/credential-shape-scan.test.mts",
     "test:navigation": "node --experimental-strip-types --no-warnings --test tests/unit/navigation-security.test.mts",
@@ -77,11 +80,11 @@
     "productName": "Agent Workbench",
     "npmRebuild": false,
     "directories": {
-      "buildResources": "resources",
-      "output": "dist"
+      "buildResources": "desktop/resources",
+      "output": "desktop/dist"
     },
     "files": [
-      "out/**/*",
+      "desktop/out/**/*",
       "!**/*.map",
       "!node_modules/node-pty/prebuilds/darwin-arm64/**",
       "!node_modules/node-pty/prebuilds/darwin-x64/**",
@@ -99,7 +102,7 @@
       "target": [
         "nsis"
       ],
-      "icon": "resources/icon.ico",
+      "icon": "desktop/resources/icon.ico",
       "executableName": "Agent Workbench"
     },
     "nsis": {

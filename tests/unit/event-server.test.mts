@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { request } from 'node:http'
 import { createServer as createNetServer } from 'node:net'
-import { HttpObservationEventServer } from '../../src/main/services/observation/event-server.ts'
+import { HttpObservationEventServer } from '../../desktop/main/services/observation/event-server.ts'
 
 function post(port: number, path: string, body: string, authorization?: string): Promise<number> {
   return new Promise((resolve, reject) => {

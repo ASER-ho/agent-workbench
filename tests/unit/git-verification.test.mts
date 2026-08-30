@@ -12,7 +12,7 @@ import {
   resolveTrustedGitExecutable,
   resolveWhereGitExecutable,
   sanitizeGitError
-} from '../../src/main/services/git-verification.ts'
+} from '../../src/engine/git-verification.ts'
 
 function gitPath(): string {
   const resolved = resolveWhereGitExecutable()

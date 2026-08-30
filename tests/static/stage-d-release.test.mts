@@ -9,7 +9,7 @@ test('Stage D uses the official prebuilt node-pty package without host rebuilds'
   assert.equal(manifest.dependencies['node-pty'], '1.2.0-beta.12')
   assert.equal(manifest.build.npmRebuild, false)
   assert.equal(manifest.scripts.postinstall, 'node scripts/verify-node-pty-prebuild.mjs')
-  assert.match(readFileSync('src/main/services/claude-process.ts', 'utf8'), /from 'node-pty'/)
+  assert.match(readFileSync('desktop/main/services/claude-process.ts', 'utf8'), /from 'node-pty'/)
   const postinstall = readFileSync('scripts/verify-node-pty-prebuild.mjs', 'utf8')
   assert.match(postinstall, /require\('electron'\)/)
   assert.match(postinstall, /Electron binary hydration failed/)
@@ -18,9 +18,9 @@ test('Stage D uses the official prebuilt node-pty package without host rebuilds'
 })
 
 test('Stage D Windows release icon is a deterministic 256px ICO asset', () => {
-  assert.equal(manifest.build.win.icon, 'resources/icon.ico')
-  assert.equal(existsSync('resources/icon.ico'), true)
-  const icon = readFileSync('resources/icon.ico')
+  assert.equal(manifest.build.win.icon, 'desktop/resources/icon.ico')
+  assert.equal(existsSync('desktop/resources/icon.ico'), true)
+  const icon = readFileSync('desktop/resources/icon.ico')
   assert.equal(icon.readUInt16LE(0), 0)
   assert.equal(icon.readUInt16LE(2), 1)
   assert.equal(icon.readUInt16LE(4), 1)
@@ -39,6 +39,6 @@ test('Stage D generated outputs and probe directories stay untracked', () => {
 })
 
 test('Stage D renderer source contains no credential-shaped API key placeholder', () => {
-  const settings = readFileSync('src/renderer/components/editors/SettingsEditor.tsx', 'utf8')
+  const settings = readFileSync('desktop/renderer/components/editors/SettingsEditor.tsx', 'utf8')
   assert.doesNotMatch(settings, /sk-[A-Za-z0-9_-]{16,}/)
 })

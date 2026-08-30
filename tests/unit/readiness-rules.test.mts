@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { evaluateReadiness } from '../../src/renderer/lib/readiness-rules.ts'
+import { evaluateReadiness } from '../../desktop/renderer/lib/readiness-rules.ts'
 import { createDefaultCapsule } from '../../src/shared/capsule-types.ts'
 import type { DiagnosticItem, DiagnosticReport } from '../../src/shared/ipc-types.ts'
 

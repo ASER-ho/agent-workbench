@@ -8,7 +8,7 @@ import {
   validatePathList,
   validateVerificationPathLine,
   validateContract
-} from '../../src/renderer/components/verification/verification-form.ts'
+} from '../../desktop/renderer/components/verification/verification-form.ts'
 import type { VerificationContract } from '../../src/shared/verification-types.ts'
 
 // ── normalizePathList: submit-boundary normalization ─────────────────────────

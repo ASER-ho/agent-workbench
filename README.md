@@ -1,62 +1,75 @@
 # Agent Workbench
 
-Agent Workbench is a Windows-first, local-first, agent-neutral verification workbench for external AI coding agents. Its core path is:
+Adversarial verification for AI-agent workspaces. The core path:
 
 ```text
-External Coding Agent -> Passive Observation -> Bounded Authorization
--> Controlled Verification -> Evidence -> Deterministic Verdict -> Receipt / Handoff
+External Coding Agent -> Controlled Verification -> Evidence
+-> Deterministic Verdict -> Immutable Receipt
 ```
+
+**Primary deliverable: the `aw` CLI** (`aw-verify` npm package). Run a trusted recipe
+against a git workspace and get an immutable, evidence-bound receipt that says what
+was checked, what the honest verdict is, and which code state it was bound to.
 
 Agent Workbench is an independent project and is not affiliated with or endorsed by Anthropic or OpenAI. Vendor names identify supported external tools only.
 
-## Current Alpha: 0.1.3 Release Candidate
+## Install & use
 
-- **Verification Workbench** — contract definition, review preview, controlled `node --test` verification, evidence-bound deterministic verdicts, immutable Receipt, and Markdown Handoff.
-- **Trusted Observation** — opt-in Claude Code Hook/transcript and Codex transcript observation. Main keeps internal cwd/transcript/raw fields; renderer IPC receives only display-safe projections.
-- **Hook health** — distinguishes not installed, healthy, endpoint drift, server unavailable, and watcher error. Repair requires a redacted preview and explicit confirmation; uninstall removes only Agent Workbench entries.
-- **Bounded Auto Verification** — a single-use authorization binds the selected workspace, remembered contract digest, exact registered recipe set, and `session:end`. It is consumed before execution and turns off after one attempt.
-- **Local authorization audit** — grant, revoke, consume, start, completed, and failed events use minimized display-safe fields and a digest instead of the full session ID.
+```sh
+npm install -g aw-verify          # or: node cli/build.mjs && npm link
 
-R2 verification semantics are unchanged: `VERIFIED` is not human acceptance and `AcceptanceDecision` remains `NOT_RECORDED`.
+aw init ./my-workspace            # scaffold contract.json + test/verify.test.mjs
+aw verify ./my-workspace --contract ./my-workspace/contract.json   # exit 0 = VERIFIED
+aw inspect ./my-workspace         # read-only report, never executes a recipe
+```
 
-## Product boundary
+- `verify` exit codes: `0` VERIFIED, `1` FAILED / INSUFFICIENT_EVIDENCE, `2` usage or
+  environment error — drops straight into a CI gate.
+- `verify` writes an immutable `verification-receipt.json` + `verification-handoff.md`.
+- Receipts are display-safe and evidence-bound. `VERIFIED` is not human acceptance;
+  `AcceptanceDecision` remains `NOT_RECORDED`.
 
-Agent Workbench observes and verifies external Agent work. It does not launch or control real Agents, provide Agent chat, expose a general terminal, manage providers/models, orchestrate multiple Agents, execute transcript commands, auto-approve Agent permissions, or operate as a cloud Agent platform.
+## Safety model
+
+- The recipe is a **fixed** `node --test <file>` run by a trusted external `node.exe`
+  with an **allowlisted environment**; arbitrary commands are never executed.
+- The **Subject Snapshot** is captured before/after and must be byte-identical — a
+  test that mutates the workspace fails closed (`INSUFFICIENT_EVIDENCE`).
+- No network, no server, no Electron, no telemetry.
+
+## Repository layout
+
+- `src/engine/` — the verification engine (pure Node; also consumed by the desktop app).
+- `src/shared/` — pure shared types and logic (contracts, receipts, criteria).
+- `src/utils/` — pure utilities.
+- `cli/` — the `aw-verify` npm package (esbuild bundle of `scripts/aw-cli.mts`).
+- `desktop/` — **archived** Electron desktop app (verification workbench + observation
+  UI). It shares the engine and still builds independently:
+  `npm run build` (electron-vite, config at `desktop/electron.vite.config.ts`).
 
 ## Safety boundaries
 
-- Observation is off by default; Auto Verification requires a separate explicit single-use authorization.
-- No full sensitive local paths, raw transcript content, tool input/output, full session IDs, credentials, or Hook tokens in Observation UI/audit projections.
-- Automatic verification executes only fixed code-level recipes through the existing controlled-verification manager.
-- Critical pre-run audit failure prevents unattended execution.
-- Hook installation and repair require preview plus confirmation.
-- Remote changes, push, tag, release publication, and npm publication are never performed silently.
-
-See [Safety Boundary](docs/SAFETY_BOUNDARY.md), [Auto-Verification Security Model](docs/AUTO_VERIFICATION_SECURITY_MODEL.md), and [Known Limitations](docs/KNOWN_LIMITATIONS.md).
+- No full sensitive local paths, raw transcript content, tool input/output, credentials
+  in receipts or reports.
+- Remote changes, push, tag, release publication, and npm publication are never
+  performed silently.
 
 ## Development
 
-Requirements: Windows 10 or later, Node.js 22 or later, and npm.
+Requirements: Node.js 22+ with `node` on PATH. Engine tests:
 
 ```powershell
-npm ci
-npm run build
-npm test -- --exclude test:electron
-npm run test:electron
-npm run pack
-npm run dist
+npm run test:controlled-verification
+npm run test:verification
+npm run test:secret-store
 ```
 
-Electron E2E is a local release gate. GitHub CI runs unit/static/privacy coverage and cannot substitute for a fresh real-window Electron run or packaged smoke.
+CLI build + package:
 
-## Documentation
-
-- [Release notes draft](docs/RELEASE_NOTES.md)
-- [Installation and SHA-256 verification](docs/INSTALLATION.md)
-- [Known limitations](docs/KNOWN_LIMITATIONS.md)
-- [Public roadmap](docs/PUBLIC_ROADMAP.md)
-- [Safety boundary](docs/SAFETY_BOUNDARY.md)
-- [Environment isolation](docs/ENVIRONMENT_ISOLATION.md)
+```powershell
+node cli/build.mjs        # bundle -> cli/bin/aw.js
+cd cli && npm pack        # create aw-verify-<ver>.tgz
+```
 
 ## License
 

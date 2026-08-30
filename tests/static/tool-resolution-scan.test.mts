@@ -7,9 +7,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const locale = readFileSync('src/renderer/contexts/LocaleContext.tsx', 'utf8')
-const diagnostics = readFileSync('src/main/services/diagnostics.ts', 'utf8')
-const resolver = readFileSync('src/main/services/trusted-tool-resolver.ts', 'utf8')
+const locale = readFileSync('desktop/renderer/contexts/LocaleContext.tsx', 'utf8')
+const diagnostics = readFileSync('desktop/main/services/diagnostics.ts', 'utf8')
+const resolver = readFileSync('src/engine/trusted-tool-resolver.ts', 'utf8')
 
 const NEXT_KEYS = [
   '"diag.next.title"',
@@ -43,7 +43,7 @@ test('HUMAN-MAJOR-01: locale loader never returns an unhandled key verbatim (no 
 })
 
 test('HUMAN-MAJOR-02: diagnostics resolves tools via the Trusted Tool Resolver', () => {
-  assert.ok(diagnostics.includes("from './trusted-tool-resolver'"), 'diagnostics must import the resolver')
+  assert.ok(diagnostics.includes('trusted-tool-resolver'), 'diagnostics must import the resolver')
   assert.ok(!diagnostics.includes("locateExecutable('node')"), 'diagnostics must not use a PATH-only locateExecutable for node')
 })
 

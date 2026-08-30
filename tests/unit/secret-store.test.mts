@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { FileSecretStore } from '../../src/main/services/secret-store.ts'
+import { FileSecretStore } from '../../desktop/main/services/secret-store.ts'
 
 function fixture(): { dir: string; store: FileSecretStore } {
   const dir = mkdtempSync(join(tmpdir(), 'agent-workbench-secret-'))

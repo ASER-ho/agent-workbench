@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { normalizeHookEvent, normalizeTranscriptLine, displayPath, toPublicEvent } from '../../src/main/services/observation/agent-events.ts'
+import { normalizeHookEvent, normalizeTranscriptLine, displayPath, toPublicEvent } from '../../desktop/main/services/observation/agent-events.ts'
 
 test('hook: SessionStart maps to session:start (claude-code)', () => {
   const e = normalizeHookEvent({ hook_event_name: 'SessionStart', session_id: 's1', cwd: 'C:\\proj' }, true)

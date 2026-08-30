@@ -10,8 +10,8 @@ import {
   validateStatusPaths,
   VerificationSubjectSnapshotService,
   type VerificationSubjectSnapshotOptions
-} from '../../src/main/services/verification-subject-snapshot.ts'
-import { resolveWhereGitExecutable } from '../../src/main/services/git-verification.ts'
+} from '../../src/engine/verification-subject-snapshot.ts'
+import { resolveWhereGitExecutable } from '../../src/engine/git-verification.ts'
 import type { VerificationSubjectSnapshot } from '../../src/shared/controlled-verification-types.ts'
 
 let cachedGit: string | null = null

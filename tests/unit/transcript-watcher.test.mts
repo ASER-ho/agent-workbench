@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { TranscriptWatcher } from '../../src/main/services/observation/transcript-watcher.ts'
+import { TranscriptWatcher } from '../../desktop/main/services/observation/transcript-watcher.ts'
 import type { ObservedAgentEvent } from '../../src/shared/observation-types.ts'
 
 function waitFor(predicate: () => boolean, timeout = 4000): Promise<void> {

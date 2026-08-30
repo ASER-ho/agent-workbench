@@ -5,7 +5,7 @@ import { validateNodeTestRecipe } from '../../src/shared/verification-recipe-typ
 import {
   resolveTrustedNodeExecutable,
   resolveTrustedNodeFromCandidates
-} from '../../src/main/services/trusted-node-executable.ts'
+} from '../../src/engine/trusted-node-executable.ts'
 
 function validRecipe() {
   return {
