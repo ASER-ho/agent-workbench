@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "project": "Agent Workbench",
+  "controller_mode": "p0_privacy_remediation",
+  "baseline_commit": "9830fd3b6aff991466c1f54d06957e874f0dfacb",
+  "current_commit": "94bd277046c847462c8afa02ca66b76720bd770d",
+  "current_stage": "P0 Privacy Remediation",
+  "current_substage": "code and local verification complete; history and brand decisions pending",
+  "controller_status": "P0_PRIVACY_REMEDIATION_CODE_READY_AWAITING_HISTORY_AND_BRAND_DECISION",
+  "state_vector_scope": "local source, tests, production output and non-canonical temporary ASAR",
+  "state_vector": {
+    "baseline_isolation": "PASS",
+    "r4_f1_unstaged": "PASS",
+    "private_path_root_cause": "PASS",
+    "source_remediation": "PASS",
+    "temporary_fixture_migration": "PASS",
+    "raw_escaped_path_scanner": "PASS",
+    "production_build": "PASS",
+    "node_tests": "PASS_45_OF_45",
+    "electron_e2e": "PASS_25_OF_25",
+    "fs_ipc_e2e": "PASS_9_OF_9",
+    "temporary_pack": "PASS_NON_CANONICAL",
+    "temporary_asar_scan": "PASS",
+    "packed_launch": "PASS",
+    "reachable_history": "DECISION_REQUIRED",
+    "brand_identity": "DECISION_REQUIRED",
+    "canonical_artifacts": "INVALIDATED",
+    "github_publication": "BLOCKED"
+  },
+  "active_errors": [
+    "REACHABLE_HISTORY_CONTAINS_PRIVATE_PATHS",
+    "BRAND_AND_APP_ID_DECISION_REQUIRED",
+    "OLD_ALPHA_ARTIFACTS_INVALIDATED",
+    "MODEL_ROLLBACK_SNAPSHOT_PATH_BOUNDARY_UNRESOLVED"
+  ],
+  "blockers": [
+    "The 77-commit pre-remediation baseline and all three existing tags remain reachable and contain private paths; rewriting the root would also change every later descendant ID.",
+    "Public brand, appId namespace and userData migration policy are unresolved."
+  ],
+  "latest_evidence": [
+    "three isolated local commits: 131d0fb, 71d3af0, 94bd277",
+    "production build PASS",
+    "Node and static tests 45/45 PASS",
+    "Electron E2E 25/25 PASS including FS IPC 9/9",
+    "current source, tests, out, temporary ASAR and extracted ASAR raw/escaped/forward private-prefix counts all zero",
+    "temporary ASAR bytes 4120994; SHA-256 1D5C29E5325ADD8289AF926CE45914A3CF1247CC78F3AE32D8D5FABEDCD3184B; non-canonical",
+    "credential-shaped and local username production output/ASAR counts all zero",
+    "remote empty; no push; no new tag; no Release; no upload"
+  ],
+  "last_successful_control_action": "verified P0 remediation code and temporary packaged ASAR from current HEAD",
+  "next_control_action": "human decision between reachable-history rewrite and clean public history, followed by brand/appId decision",
+  "prohibited_actions": [
+    "rewrite Git history without explicit authorization",
+    "change product brand or appId without explicit decision",
+    "treat old or temporary artifacts as canonical",
+    "add remote",
+    "push",
+    "create or move tag",
+    "create GitHub repository or Release",
+    "upload artifacts"
+  ],
+  "artifact_paths": [
+    "dist/* (historical and INVALIDATED)",
+    "[local-verification-dir]/win-unpacked/resources/app.asar (temporary verification only)"
+  ],
+  "artifact_source_commit": null,
+  "temporary_verification_source_commit": "94bd277046c847462c8afa02ca66b76720bd770d",
+  "temporary_asar_sha256": "1D5C29E5325ADD8289AF926CE45914A3CF1247CC78F3AE32D8D5FABEDCD3184B",
+  "updated_at": "2026-07-25"
+}
