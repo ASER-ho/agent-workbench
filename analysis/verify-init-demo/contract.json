@@ -1,0 +1,8 @@
+{
+  "title": "workspace verification",
+  "goal": "Describe what this verification should establish about the workspace",
+  "allowedPaths": ["src", "test"],
+  "forbiddenPaths": [".git", "node_modules"],
+  "acceptanceCriteria": ["State the acceptance criterion the recipe must prove"],
+  "knownRisks": ["Describe what the recipe does not prove"]
+}

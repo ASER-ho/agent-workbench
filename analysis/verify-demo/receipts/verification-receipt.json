@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "aw-verification-receipt-v1",
+  "receiptDigest": "5e0c0b4ed2617993bc289e6bf66d38bd91bf29cefd51fb7d86a2ce39ddadc5f2",
+  "contract": {
+    "contractId": "Demo verify",
+    "contractDigest": "207717ef86b155fe9830c1fc2d2c259ebd7bc6579c400928b14e465c58151dc1",
+    "criteria": [
+      {
+        "criterionId": "C-FUNCTIONAL-VERIFIED",
+        "title": "Demo verify"
+      }
+    ]
+  },
+  "workspace": {
+    "displayId": "verify-demo #38762cb0",
+    "repositoryIdentityDigest": "verify-demo #38762cb0"
+  },
+  "subject": {
+    "subjectDigest": "9213b318104f72a0701fefab8cffb93fcf07db01a170dabf1dc1b8b05967d4d2",
+    "headOid": null,
+    "complete": true
+  },
+  "policy": {
+    "policyVersion": "r2b1-v1",
+    "policyDigest": "a8d6744b10acd78f5eebb86e210f53735348fd0478da52d020f1b9439ce76d0f",
+    "freshnessPolicyId": "evidence-freshness-v1"
+  },
+  "verification": {
+    "recipeType": "node-test-v1",
+    "displaySafeCommand": "",
+    "executionStatus": "PASS",
+    "exitCode": 0,
+    "isolationLevel": "PROCESS_BOUNDARY_ONLY",
+    "outputTruncated": false
+  },
+  "evidence": [
+    {
+      "evidenceId": "ev-47d99d30-f2c4-41d9-b808-9c8cdac1b443",
+      "criterionId": "C-FUNCTIONAL-VERIFIED",
+      "result": "PASS",
+      "valid": true,
+      "policyDigest": "a8d6744b10acd78f5eebb86e210f53735348fd0478da52d020f1b9439ce76d0f",
+      "subjectDigest": "9213b318104f72a0701fefab8cffb93fcf07db01a170dabf1dc1b8b05967d4d2",
+      "observedAt": "2026-08-29T12:22:41.750Z",
+      "exclusionReason": null
+    }
+  ],
+  "criterionResults": [
+    {
+      "criterionId": "C-FUNCTIONAL-VERIFIED",
+      "verdict": "VERIFIED",
+      "ruleId": "EVAL_V1_PASS_WITHOUT_FAIL",
+      "decisionTrace": [
+        "policy:r2b1-v1",
+        "criterion:C-FUNCTIONAL-VERIFIED",
+        "valid-evidence:pass=1,fail=0,unknown=0",
+        "excluded:0",
+        "freshness-excluded:invalid=0,future=0,stale=0",
+        "rule:EVAL_V1_PASS_WITHOUT_FAIL",
+        "verdict:VERIFIED"
+      ]
+    }
+  ],
+  "overallVerdict": "VERIFIED",
+  "unresolvedItems": [],
+  "acceptanceDecision": "NOT_RECORDED"
+}

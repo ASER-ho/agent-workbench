@@ -1,0 +1,8 @@
+{
+  "title": "Demo verify",
+  "goal": "Prove the demo workspace passes its own test",
+  "allowedPaths": ["test"],
+  "forbiddenPaths": [".git", "node_modules"],
+  "acceptanceCriteria": ["The demo test file runs and passes"],
+  "knownRisks": ["Minimal prototype; no functional claim beyond the test"]
+}

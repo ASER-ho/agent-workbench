@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Agent Workbench · 0.1.2 界面参考 / UI Reference</title>
+<style>
+:root{
+  --bg:#eef0f4;
+  --surface:#fbfbfc;
+  --surface-2:#f5f6f8;
+  --surface-3:#eef1f5;
+  --ink:#202532;
+  --ink-2:#505867;
+  --ink-3:#7a8290;
+  --line:#d9dde5;
+  --line-strong:#c7ccd6;
+  --indigo:#4f46e5;
+  --indigo-2:#4338ca;
+  --indigo-soft:#eeedff;
+  --verified:#237a57;
+  --verified-soft:#edf7f2;
+  --failed:#a13f48;
+  --failed-soft:#fbf0f1;
+  --warn:#8a6820;
+  --warn-soft:#fbf6e9;
+  --info:#3d638a;
+  --shadow:0 12px 30px rgba(31,36,48,.08);
+  --rail:54px;
+  --inspector:286px;
+  --top:50px;
+  --status:30px;
+  --radius:10px;
+  --rail-bg:#f7f8fa;
+  --top-bg:rgba(251,251,252,.96);
+  --inspector-bg:#f7f8fa;
+  --inspector-sticky:rgba(247,248,250,.96);
+  --status-bg:#f5f6f8;
+  --hover:#eceff4;
+  --hover-2:#e9ecf1;
+  --canvas-node-bg:rgba(251,251,252,.98);
+  --canvas-grid:rgba(62,70,85,.035);
+  --verified-border:#cfe7da;
+  --receipt-grad-1:#f8f8ff;
+  --receipt-grad-2:#fbfbfc;
+  --toast-bg:#202532;
+  --toast-ink:#ffffff;
+  --overlay:rgba(24,28,37,.22);
+} 
+html[data-theme="dark"]{
+  --bg:#151922;
+  --surface:#1b202a;
+  --surface-2:#202631;
+  --surface-3:#282f3b;
+  --ink:#eef1f6;
+  --ink-2:#b8c0ce;
+  --ink-3:#858f9f;
+  --line:#303846;
+  --line-strong:#414b5b;
+  --indigo:#7c78ff;
+  --indigo-2:#9692ff;
+  --indigo-soft:#292845;
+  --verified:#58b88a;
+  --verified-soft:#1d3129;
+  --failed:#db7d86;
+  --failed-soft:#352328;
+  --warn:#d6ac55;
+  --warn-soft:#332d20;
+  --info:#78a9d8;
+  --shadow:0 14px 34px rgba(0,0,0,.28);
+  --rail-bg:#181d26;
+  --top-bg:rgba(27,32,42,.96);
+  --inspector-bg:#181d26;
+  --inspector-sticky:rgba(24,29,38,.96);
+  --status-bg:#181d26;
+  --hover:#242b36;
+  --hover-2:#2b3340;
+  --canvas-node-bg:rgba(27,32,42,.98);
+  --canvas-grid:rgba(190,200,220,.045);
+  --verified-border:#345d4b;
+  --receipt-grad-1:#22233a;
+  --receipt-grad-2:#1b202a;
+  --toast-bg:#eef1f6;
+  --toast-ink:#1b202a;
+  --overlay:rgba(4,7,12,.58);
+
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:var(--bg);font-size:13px;line-height:1.45;
+  overflow:hidden;
+}
+button,input{font:inherit}
+button{color:inherit}
+svg{display:block}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid rgba(79,70,229,.35);outline-offset:2px}
+.app{
+  height:100%;display:grid;
+  grid-template-columns:var(--rail) minmax(0,1fr) var(--inspector);
+  grid-template-rows:var(--top) minmax(0,1fr) var(--status);
+  transition:grid-template-columns .18s ease;
+}
+.app.rail-expanded{--rail:190px}
+.app.inspector-hidden{--inspector:0px}
+
+/* rail */
+.rail{
+  grid-column:1;grid-row:1/4;background:var(--rail-bg);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;overflow:hidden;z-index:5;
+}
+.rail-head{height:var(--top);display:flex;align-items:center;padding:0 10px;border-bottom:1px solid var(--line);gap:9px;white-space:nowrap}
+.brandmark{width:32px;height:32px;border-radius:9px;background:var(--ink);color:white;display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:.5px;flex:0 0 32px}
+.brandname{font-weight:700;letter-spacing:-.2px;opacity:0;transform:translateX(-3px);transition:.15s ease}
+.rail-expanded .brandname{opacity:1;transform:none}
+.rail-toggle{margin-left:auto;width:28px;height:28px;border:0;background:transparent;border-radius:7px;display:grid;place-items:center;cursor:pointer;color:var(--ink-3)}
+.rail-toggle:hover{background:var(--surface-3);color:var(--ink)}
+.nav{padding:10px 7px;display:flex;flex-direction:column;gap:4px}
+.nav-spacer{flex:1}
+.nav-item{
+  width:100%;height:38px;border:0;background:transparent;border-radius:8px;display:flex;align-items:center;
+  gap:11px;padding:0 10px;cursor:pointer;color:var(--ink-2);position:relative;white-space:nowrap;
+}
+.nav-item:hover{background:var(--hover);color:var(--ink)}
+.nav-item.active{background:var(--indigo-soft);color:var(--indigo-2)}
+.nav-item.active:before{content:"";position:absolute;left:-7px;width:3px;height:18px;border-radius:0 3px 3px 0;background:var(--indigo)}
+.nav-icon{width:18px;height:18px;flex:0 0 18px}
+.nav-label{opacity:0;transform:translateX(-3px);transition:.15s ease;font-weight:600}
+.rail-expanded .nav-label{opacity:1;transform:none}
+.nav-item[data-tip]:after{
+  content:attr(data-tip);position:absolute;left:48px;top:50%;transform:translateY(-50%);background:var(--toast-bg);color:var(--toast-ink);
+  padding:5px 8px;border-radius:6px;font-size:11px;pointer-events:none;opacity:0;white-space:nowrap;transition:.12s;box-shadow:var(--shadow);z-index:20
+}
+.app:not(.rail-expanded) .nav-item[data-tip]:hover:after{opacity:1}
+.rail-foot{padding:7px;border-top:1px solid var(--line)}
+
+/* topbar */
+.topbar{
+  grid-column:2/4;grid-row:1;background:var(--top-bg);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 14px 0 18px;min-width:0;z-index:4;
+}
+.project-crumb{display:flex;align-items:center;gap:8px;min-width:0}
+.project-dot{width:8px;height:8px;border:2px solid var(--indigo);border-radius:50%}
+.project-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb-slash{color:var(--ink-3)}
+.branch{color:var(--ink-2);white-space:nowrap}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:7px}
+.search-btn,.icon-btn,.ghost-btn,.secondary-btn,.primary-btn{
+  border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.search-btn{height:30px;padding:0 10px;color:var(--ink-2);min-width:180px;justify-content:flex-start}
+.search-btn:hover,.icon-btn:hover,.secondary-btn:hover{background:var(--surface-2);border-color:var(--line-strong)}
+.search-btn kbd{margin-left:auto;color:var(--ink-3);background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:10px}
+.icon-btn{width:30px;height:30px;color:var(--ink-2)}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:11px;font-weight:650}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--verified)}
+
+/* main */
+.main{grid-column:2;grid-row:2;overflow:auto;background:var(--surface);min-width:0;position:relative}
+.view{display:none;min-height:100%;padding:24px 28px 42px}
+.view.active{display:block}
+.page{max-width:1180px;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:24px}
+.page-title{font-size:22px;line-height:1.2;font-weight:760;letter-spacing:-.45px;margin:0}
+.page-sub{margin-top:5px;color:var(--ink-2);font-size:12px}
+.page-actions{margin-left:auto;display:flex;gap:8px}
+.primary-btn{height:32px;padding:0 12px;background:var(--indigo);border-color:var(--indigo);color:white;font-weight:650}
+.primary-btn:hover{background:var(--indigo-2)}
+.secondary-btn{height:32px;padding:0 11px;color:var(--ink-2)}
+.ghost-btn{height:30px;padding:0 8px;border-color:transparent;background:transparent;color:var(--ink-2)}
+.ghost-btn:hover{background:var(--surface-2)}
+
+/* project desk */
+.project-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.7fr);gap:24px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.hero-title{display:flex;align-items:center;gap:11px}
+.hero-title h2{margin:0;font-size:28px;letter-spacing:-.7px;line-height:1.2}
+.ready-pill{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--verified);background:var(--verified-soft);border:1px solid var(--verified-border);padding:4px 7px;border-radius:999px}
+.hero-desc{color:var(--ink-2);max-width:650px;margin:8px 0 0;font-size:13px}
+.hero-action{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));border-bottom:1px solid var(--line);margin-bottom:24px}
+.fact{padding:15px 16px 15px 0;border-right:1px solid var(--line);margin-right:16px}
+.fact:last-child{border:0;margin-right:0}
+.fact-label{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);font-weight:760}
+.fact-value{margin-top:5px;font-weight:700}
+.fact-meta{margin-top:2px;color:var(--ink-3);font-size:11px}
+.section-label{font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:800;color:var(--ink-3);margin-bottom:10px}
+.desk-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.75fr);gap:24px}
+.result-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+.result-symbol{width:42px;height:42px;border:1px solid var(--verified-border);background:var(--verified-soft);color:var(--verified);border-radius:50%;display:grid;place-items:center}
+.result-title{font-size:15px;font-weight:750}
+.result-meta{display:flex;gap:14px;margin-top:6px;color:var(--ink-2);font-size:11px;flex-wrap:wrap}
+.receipt-inline{padding-left:18px;border-left:1px solid var(--line);min-width:160px}
+.receipt-id{font-family:"SFMono-Regular",Consolas,monospace;font-size:11px;color:var(--ink-2);margin-top:4px}
+.attention{margin-top:18px;background:var(--warn-soft);border-left:3px solid #c79b38;padding:12px 14px;display:flex;align-items:flex-start;gap:10px}
+.attention strong{font-size:12px}
+.attention p{margin:2px 0 0;color:var(--ink-2);font-size:11px}
+.action-list{border-top:1px solid var(--line)}
+.action-row{min-height:54px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;cursor:pointer;padding:8px 0}
+.action-row:hover .action-name{color:var(--indigo)}
+.action-icon{width:30px;height:30px;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;display:grid;place-items:center;color:var(--ink-2)}
+.action-name{font-weight:680}
+.action-desc{color:var(--ink-3);font-size:11px;margin-top:1px}
+.chev{margin-left:auto;color:var(--ink-3)}
+
+/* verification object canvas */
+.verification-layout{display:grid;grid-template-rows:auto 1fr;min-height:calc(100vh - 154px)}
+.verification-toolbar{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.run-name{font-weight:750;font-size:15px}
+.run-state{margin-left:2px}
+.canvas-wrap{position:relative;min-height:590px;overflow:hidden;background:
+  linear-gradient(var(--surface) 0 0) padding-box,
+  repeating-linear-gradient(0deg,transparent 0 31px,var(--canvas-grid) 31px 32px),
+  repeating-linear-gradient(90deg,transparent 0 31px,var(--canvas-grid) 31px 32px);
+}
+.canvas-graph{position:relative;max-width:980px;height:560px;margin:10px auto 0}
+.connections{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.connections path{stroke:#cbd0db;stroke-width:1.4;fill:none;stroke-linecap:round}
+.connections path.active{stroke:var(--indigo);stroke-width:1.7}
+.canvas-node{position:absolute;background:var(--canvas-node-bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;cursor:pointer;box-shadow:0 2px 4px rgba(31,36,48,.03);transition:.16s ease}
+.canvas-node:hover{border-color:#b7bdca;box-shadow:0 8px 20px rgba(31,36,48,.06);transform:translateY(-1px)}
+.canvas-node.selected{border-color:#a8a4f4;box-shadow:0 0 0 3px rgba(79,70,229,.08)}
+.node-main{left:50%;top:46px;width:360px;transform:translateX(-50%);padding:18px 18px 16px}
+.node-main:hover{transform:translateX(-50%) translateY(-1px)}
+.node-main.selected{transform:translateX(-50%)}
+.node-criteria{left:2%;top:270px;width:205px}
+.node-execution{left:27%;top:302px;width:210px}
+.node-subject{right:27%;top:302px;width:210px}
+.node-evidence{right:2%;top:270px;width:205px}
+.node-type{font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3);font-weight:800}
+.node-title{font-weight:740;margin-top:5px}
+.node-main .node-title{font-size:18px;letter-spacing:-.25px}
+.node-copy{font-size:11px;color:var(--ink-2);margin-top:5px;line-height:1.5}
+.node-footer{display:flex;align-items:center;gap:7px;margin-top:11px;color:var(--ink-3);font-size:10px}
+.node-status{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink-2)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#a8afbb}
+.status-dot.indigo{background:var(--indigo)}
+.status-dot.green{background:var(--verified)}
+.status-dot.amber{background:#b88927}
+.canvas-cta{margin-top:16px;display:flex;gap:8px}
+.canvas-note{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:10px;color:var(--ink-3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.run-pulse{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.16)}50%{box-shadow:0 0 0 8px rgba(79,70,229,0)}}
+
+/* result */
+.result-headline{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:16px;align-items:center;padding:6px 0 22px;border-bottom:1px solid var(--line)}
+.result-mark{width:52px;height:52px;border-radius:50%;background:var(--verified-soft);border:1px solid var(--verified-border);color:var(--verified);display:grid;place-items:center}
+.result-word{font-size:25px;font-weight:780;letter-spacing:-.5px}
+.result-summary{margin-top:3px;color:var(--ink-2)}
+.result-actions{display:flex;gap:8px}
+.result-map{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:0;border-bottom:1px solid var(--line)}
+.result-col{padding:18px 20px 18px 0;margin-right:20px;border-right:1px solid var(--line)}
+.result-col:last-child{border:0;margin-right:0}
+.result-col h3{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);margin:0 0 11px}
+.criterion-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px}
+.mini-check{width:18px;height:18px;border:1px solid var(--verified-border);border-radius:50%;background:var(--verified-soft);color:var(--verified);display:grid;place-items:center;flex:0 0 18px}
+.evidence-list{display:grid;gap:8px}
+.evidence-line{display:flex;justify-content:space-between;gap:10px;color:var(--ink-2);font-size:11px}
+.evidence-line strong{color:var(--ink);font-weight:680}
+.receipt-artifact{border:1px solid var(--line);border-left:3px solid var(--indigo);padding:13px 14px;background:linear-gradient(90deg,var(--receipt-grad-1) 0,var(--receipt-grad-2) 46%);cursor:pointer}
+.receipt-artifact:hover{border-color:#bbbff0;border-left-color:var(--indigo)}
+.receipt-artifact .hash{font-family:"SFMono-Regular",Consolas,monospace;font-size:10px;color:var(--ink-2);margin:7px 0}
+.result-explanation{padding:20px 0;display:grid;grid-template-columns:170px minmax(0,1fr);gap:22px}
+.result-explanation h3{margin:0;font-size:12px}
+.result-explanation p{margin:0;color:var(--ink-2);max-width:780px}
+
+/* environment */
+.env-summary{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:22px}
+.env-summary>div{padding:15px 14px 15px 0;margin-right:14px;border-right:1px solid var(--line)}
+.env-summary>div:last-child{border:0}
+.env-table{border-top:1px solid var(--line)}
+.env-row{display:grid;grid-template-columns:220px 130px minmax(0,1fr) 34px;align-items:center;min-height:58px;border-bottom:1px solid var(--line);gap:12px}
+.env-name{font-weight:680}
+.env-detail{color:var(--ink-3);font-size:11px;margin-top:2px}
+.state-ready{color:var(--verified);font-weight:750;font-size:10px;letter-spacing:.35px}
+.boundary{margin-top:28px}
+.boundary-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.boundary-item{padding:15px 18px 15px 0;margin-right:18px;border-right:1px solid var(--line)}
+.boundary-item:last-child{border:0}
+.boundary-code{font-family:"SFMono-Regular",Consolas,monospace;font-size:10px;color:var(--ink);font-weight:700}
+.boundary-copy{color:var(--ink-3);font-size:11px;margin-top:5px}
+
+/* settings */
+.settings-list{max-width:760px;border-top:1px solid var(--line)}
+.setting{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}
+.setting-name{font-weight:680}
+.setting-copy{font-size:11px;color:var(--ink-3);margin-top:3px}
+.toggle{width:34px;height:20px;border:0;border-radius:999px;background:#cfd4dd;position:relative;cursor:pointer;padding:0}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:.15s}
+.toggle.on{background:var(--indigo)}
+.toggle.on:after{left:17px}
+.select{height:30px;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 26px 0 9px;color:var(--ink-2)}
+
+/* inspector */
+.inspector{grid-column:3;grid-row:2;background:var(--inspector-bg);border-left:1px solid var(--line);overflow:auto;min-width:0;transition:opacity .15s}
+.inspector-hidden .inspector{opacity:0;pointer-events:none}
+.inspector-head{height:42px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 10px 0 14px;position:sticky;top:0;background:var(--inspector-sticky);backdrop-filter:blur(8px);z-index:2}
+.inspector-title{font-size:10px;letter-spacing:.65px;text-transform:uppercase;color:var(--ink-3);font-weight:820}
+.inspector-close{margin-left:auto;width:26px;height:26px;border:0;background:transparent;border-radius:6px;display:grid;place-items:center;color:var(--ink-3);cursor:pointer}
+.inspector-close:hover{background:var(--hover-2);color:var(--ink)}
+.inspector-body{padding:14px}
+.inspect-section{padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.inspect-section:last-child{border:0}
+.inspect-kicker{font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);font-weight:800;margin-bottom:8px}
+.inspect-title{font-weight:730;font-size:13px;margin-bottom:7px}
+.inspect-row{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:4px 0;font-size:11px}
+.inspect-row span:first-child{color:var(--ink-3)}
+.inspect-row span:last-child{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis}
+.inspect-row code{font-family:"SFMono-Regular",Consolas,monospace;font-size:10px;color:var(--ink-2)}
+.inspect-action{width:100%;height:30px;border:1px solid var(--line);background:transparent;border-radius:7px;text-align:left;padding:0 9px;color:var(--ink-2);cursor:pointer;margin-top:6px}
+.inspect-action:hover{background:var(--hover);color:var(--ink)}
+
+/* status */
+.statusbar{grid-column:2/4;grid-row:3;background:var(--status-bg);border-top:1px solid var(--line);display:flex;align-items:center;padding:0 10px 0 14px;gap:14px;color:var(--ink-3);font-size:10px;white-space:nowrap;overflow:hidden}
+.status-item{display:flex;align-items:center;gap:5px}
+.status-sep{width:1px;height:12px;background:var(--line);flex:0 0 1px}
+.status-time-group{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.status-time{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.status-time .time-label{color:var(--ink-3)}
+.status-time strong{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:10px;font-weight:650;letter-spacing:.1px;color:var(--ink-2)}
+.status-time svg{width:12px;height:12px;color:var(--ink-3);flex:0 0 12px}
+@media (max-width:900px){.status-time .time-label{display:none}.status-time-group{gap:7px}.statusbar{gap:9px}}
+
+/* modal / palette */
+.overlay{position:fixed;inset:0;background:var(--overlay);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:50;backdrop-filter:blur(2px)}
+.overlay.open{display:flex}
+.modal{width:min(580px,calc(100vw - 40px));background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;box-shadow:0 24px 70px rgba(31,36,48,.18);overflow:hidden}
+.modal-head{padding:17px 18px 13px;border-bottom:1px solid var(--line)}
+.modal-title{font-size:16px;font-weight:760}
+.modal-copy{font-size:11px;color:var(--ink-2);margin-top:4px}
+.modal-body{padding:14px 18px}
+.review-row{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}
+.review-row:last-child{border:0}
+.review-row span:first-child{color:var(--ink-3)}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2)}
+.palette{width:min(620px,calc(100vw - 36px));margin-top:-30px}
+.palette-search{height:48px;border:0;border-bottom:1px solid var(--line);width:100%;padding:0 17px;font-size:14px;outline:0;background:var(--surface)}
+.palette-list{padding:7px;max-height:360px;overflow:auto}
+.palette-item{height:42px;border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 10px;cursor:pointer}
+.palette-item:hover{background:var(--surface-2)}
+.palette-item svg{color:var(--ink-3)}
+.palette-item small{margin-left:auto;color:var(--ink-3)}
+
+.toast{position:fixed;right:18px;bottom:44px;background:var(--toast-bg);color:var(--toast-ink);padding:9px 12px;border-radius:8px;font-size:11px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);pointer-events:none;transition:.18s;z-index:60}
+.toast.show{opacity:1;transform:none}
+
+@media (max-width:980px){
+  :root{--inspector:246px}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .fact:nth-child(2){border-right:0}
+  .desk-grid{grid-template-columns:1fr}
+  .canvas-graph{transform:scale(.88);transform-origin:top center;width:112%;margin-left:-6%}
+  .result-map{grid-template-columns:1fr}
+  .result-col{border-right:0;border-bottom:1px solid var(--line);margin:0;padding:15px 0}
+}
+@media (max-width:760px){
+  :root{--inspector:0px}
+  .app{--rail:48px}
+  .app.rail-expanded{--rail:172px}
+  .topbar{grid-column:2/4}
+  .search-btn{min-width:auto;width:32px;padding:0;justify-content:center}
+  .search-btn span,.search-btn kbd{display:none}
+  .view{padding:18px 16px 36px}
+  .project-hero{grid-template-columns:1fr}
+  .hero-action{justify-content:flex-start}
+  .canvas-wrap{overflow:auto}
+  .canvas-graph{min-width:820px;transform:none;width:auto;margin:0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.header-switch{
+  height:30px;padding:0 9px;border:1px solid var(--line);background:var(--surface);border-radius:8px;
+  color:var(--ink-2);font-size:10px;font-weight:760;letter-spacing:.15px;cursor:pointer;
+}
+.header-switch:hover{background:var(--surface-2);border-color:var(--line-strong);color:var(--ink)}
+html[data-theme="dark"] .brandmark{background:#eceff5;color:#171b23}
+html[data-theme="dark"] .toggle:after{background:#eef1f6}
+html[data-theme="dark"] .search-btn kbd{background:var(--surface-3)}
+html[data-theme="dark"] select{color-scheme:dark}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside aria-label="主导航" class="rail">
+<div class="rail-head">
+<div class="brandmark">AW</div>
+<div class="brandname">Agent Workbench</div>
+<button aria-label="展开或收起导航" class="rail-toggle" data-aria-label-en="Expand or collapse navigation" data-aria-label-zh="展开或收起导航" data-title-en="Expand navigation" data-title-zh="展开导航" id="railToggle" title="展开导航">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="16"><path d="M9 18l6-6-6-6"></path></svg>
+</button>
+</div>
+<nav class="nav">
+<button class="nav-item active" data-tip="总览" data-tip-en="Overview" data-tip-zh="总览" data-view="overview">
+<svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg><span class="nav-label"><span data-i18n-en="Overview" data-i18n-zh="总览">总览</span></span>
+</button>
+<button class="nav-item" data-tip="验证" data-tip-en="Verification" data-tip-zh="验证" data-view="verification">
+<svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M5 12l4 4L19 6"></path><path d="M4 4h16v16H4z"></path></svg><span class="nav-label"><span data-i18n-en="Verification" data-i18n-zh="验证">验证</span></span>
+</button>
+<button class="nav-item" data-tip="结果" data-tip-en="Results" data-tip-zh="结果" data-view="results">
+<svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><path d="M5 5h14v14H5z"></path><path d="M8 9h8M8 13h8M8 17h5"></path></svg><span class="nav-label"><span data-i18n-en="Results" data-i18n-zh="结果">结果</span></span>
+</button>
+<button class="nav-item" data-tip="环境" data-tip-en="Environment" data-tip-zh="环境" data-view="environment">
+<svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg><span class="nav-label"><span data-i18n-en="Environment" data-i18n-zh="环境">环境</span></span>
+</button>
+</nav>
+<div class="nav-spacer"></div>
+<div class="rail-foot">
+<button class="nav-item" data-tip="设置" data-tip-en="Settings" data-tip-zh="设置" data-view="settings">
+<svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3v-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3h4v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg><span class="nav-label"><span data-i18n-en="Settings" data-i18n-zh="设置">设置</span></span>
+</button>
+</div>
+</aside>
+<header class="topbar">
+<div class="project-crumb">
+<span class="project-dot"></span>
+<span class="project-name">agent-workbench</span>
+<span class="crumb-slash">/</span>
+<span class="branch">main</span>
+</div>
+<div class="top-actions">
+<button class="search-btn" data-title-en="Command palette (Ctrl+K)" data-title-zh="命令面板（Ctrl+K）" id="openPalette" title="命令面板（Ctrl+K）">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24" width="15"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
+<span><span data-i18n-en="Search or run a command" data-i18n-zh="搜索或运行命令">搜索或运行命令</span></span><kbd>Ctrl K</kbd>
+</button>
+<button aria-label="切换中英文" class="header-switch" id="langToggle" title="切换中英文 / Switch language" type="button">中 / EN</button><button aria-label="切换深浅主题" class="icon-btn" id="themeToggle" title="切换深浅主题" type="button"><svg fill="none" height="15" id="themeIcon" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24" width="15"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button><span class="badge"><span class="badge-dot"></span><span data-i18n-en="Ready" data-i18n-zh="就绪">就绪</span></span>
+<button class="icon-btn" data-title-en="Show details" data-title-zh="显示详情" id="showInspector" title="显示详情">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24" width="15"><path d="M4 4h16v16H4zM14 4v16"></path></svg>
+</button>
+</div>
+</header>
+<main class="main" id="main">
+<section class="view active" id="view-overview">
+<div class="page">
+<div class="page-head">
+<div><h1 class="page-title"><span data-i18n-en="Project Desk" data-i18n-zh="项目工作台">项目工作台</span></h1><div class="page-sub"><span data-i18n-en="Current workspace status, recent results, and next actions." data-i18n-zh="当前工作区的工作状态、最近结果与下一步。">当前工作区的工作状态、最近结果与下一步。</span></div></div>
+</div>
+<div class="project-hero">
+<div>
+<div class="hero-title"><h2>agent-workbench</h2><span class="ready-pill"><span data-i18n-en="READY" data-i18n-zh="就绪">就绪</span></span></div>
+<p class="hero-desc"><span data-i18n-en="A desktop work environment built around software projects, independent verification evidence, and traceable results." data-i18n-zh="一个围绕软件项目、独立验证证据和可追踪结果构建的桌面工作环境。">一个围绕软件项目、独立验证证据和可追踪结果构建的桌面工作环境。</span></p>
+</div>
+<div class="hero-action"><button class="secondary-btn" data-go="results"><span data-i18n-en="Open Last Result" data-i18n-zh="打开上次结果">打开上次结果</span></button><button class="primary-btn" data-go="verification"><span data-i18n-en="New Verification" data-i18n-zh="新建验证">新建验证</span></button></div>
+</div>
+<div class="facts">
+<div class="fact"><div class="fact-label"><span data-i18n-en="Branch" data-i18n-zh="分支">分支</span></div><div class="fact-value">main</div><div class="fact-meta">91f047e · clean</div></div>
+<div class="fact"><div class="fact-label"><span data-i18n-en="Workspace" data-i18n-zh="工作区">工作区</span></div><div class="fact-value"><span data-i18n-en="Ready" data-i18n-zh="就绪">就绪</span></div><div class="fact-meta"><span data-i18n-en="Git repository" data-i18n-zh="Git 仓库">Git 仓库</span></div></div>
+<div class="fact"><div class="fact-label"><span data-i18n-en="Environment" data-i18n-zh="环境">环境</span></div><div class="fact-value"><span data-i18n-en="Ready" data-i18n-zh="就绪">就绪</span></div><div class="fact-meta"><span data-i18n-en="Node 22.14 · Git ready" data-i18n-zh="Node 22.14 · Git 就绪">Node 22.14 · Git 就绪</span></div></div>
+<div class="fact"><div class="fact-label"><span data-i18n-en="Verification" data-i18n-zh="验证">验证</span></div><div class="fact-value"><span data-i18n-en="Available" data-i18n-zh="可用">可用</span></div><div class="fact-meta"><span data-i18n-en="Controlled node --test" data-i18n-zh="受控 node --test">受控 node --test</span></div></div>
+</div>
+<div class="desk-grid">
+<div>
+<div class="section-label"><span data-i18n-en="Last verification" data-i18n-zh="上次验证">上次验证</span></div>
+<div class="result-strip" data-go="results">
+<div class="result-symbol"><svg fill="none" height="21" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="21"><path d="M5 12l4 4L19 6"></path></svg></div>
+<div><div class="result-title"><span data-i18n-en="Login behavior verification · VERIFIED" data-i18n-zh="登录行为验证 · 已验证">登录行为验证 · 已验证</span></div><div class="result-meta"><span><span data-i18n-en="3 / 3 criteria" data-i18n-zh="3 / 3 条条件">3 / 3 条条件</span></span><span><span data-i18n-en="State 91f047e" data-i18n-zh="状态 91f047e">状态 91f047e</span></span><span><span data-i18n-en="12 minutes ago" data-i18n-zh="12 分钟前">12 分钟前</span></span></div></div>
+<div class="receipt-inline"><div class="section-label" style="margin:0"><span data-i18n-en="Receipt" data-i18n-zh="回执">回执</span></div><div class="receipt-id">92AB ··· 81FC</div></div>
+</div>
+<div class="attention"><svg fill="none" height="17" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg><div><strong><span data-i18n-en="No Acceptance Decision recorded" data-i18n-zh="尚未记录接受决定">尚未记录接受决定</span></strong><p><span data-i18n-en="VERIFIED means the evidence satisfied the verification criteria; it does not mean ACCEPTED / SHARED / RELEASED." data-i18n-zh="VERIFIED 表示本次证据满足验证条件，不代表 ACCEPTED / SHARED / RELEASED。">VERIFIED 表示本次证据满足验证条件，不代表 ACCEPTED / SHARED / RELEASED。</span></p></div></div>
+</div>
+<div>
+<div class="section-label"><span data-i18n-en="Continue" data-i18n-zh="继续">继续</span></div>
+<div class="action-list">
+<div class="action-row" data-go="verification"><div class="action-icon"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="15"><path d="M12 5v14M5 12h14"></path></svg></div><div><div class="action-name"><span data-i18n-en="Start a verification" data-i18n-zh="开始一次验证">开始一次验证</span></div><div class="action-desc"><span data-i18n-en="Define what should be proven for this project state." data-i18n-zh="定义这份项目状态需要证明什么。">定义这份项目状态需要证明什么。</span></div></div><span class="chev">›</span></div>
+<div class="action-row" data-go="results"><div class="action-icon"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="15"><path d="M5 5h14v14H5zM8 9h8M8 13h8"></path></svg></div><div><div class="action-name"><span data-i18n-en="Inspect last result" data-i18n-zh="检查上次结果">检查上次结果</span></div><div class="action-desc"><span data-i18n-en="Review evidence and the resulting Receipt." data-i18n-zh="查看证据与生成的回执。">查看证据与生成的回执。</span></div></div><span class="chev">›</span></div>
+<div class="action-row" data-go="environment"><div class="action-icon"><svg fill="none" height="15" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="15"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg></div><div><div class="action-name"><span data-i18n-en="Check environment" data-i18n-zh="检查环境">检查环境</span></div><div class="action-desc"><span data-i18n-en="Inspect readiness and trust boundaries." data-i18n-zh="检查就绪状态与信任边界。">检查就绪状态与信任边界。</span></div></div><span class="chev">›</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="view" id="view-verification">
+<div class="page verification-layout">
+<div class="page-head" style="margin-bottom:10px">
+<div><h1 class="page-title"><span data-i18n-en="Verification" data-i18n-zh="验证">验证</span></h1><div class="page-sub"><span data-i18n-en="A verification object is composed of Criteria, Execution, Project State, and Evidence." data-i18n-zh="一次验证由验收条件、执行、项目状态与证据共同构成。">一次验证由验收条件、执行、项目状态与证据共同构成。</span></div></div>
+<div class="page-actions"><button class="secondary-btn" id="resetRun"><span data-i18n-en="Reset demo" data-i18n-zh="重置演示">重置演示</span></button><button class="primary-btn" id="reviewRun"><span data-i18n-en="Review &amp; Verify" data-i18n-zh="检查并验证">检查并验证</span></button></div>
+</div>
+<div class="verification-toolbar"><span class="run-name"><span data-i18n-en="Login behavior verification" data-i18n-zh="登录行为验证">登录行为验证</span></span><span class="badge run-state" id="runState"><span class="badge-dot" style="background:#8d95a3"></span><span data-i18n-en="Ready for review" data-i18n-zh="等待检查">等待检查</span></span><span style="margin-left:auto;color:var(--ink-3);font-size:10px"><span data-i18n-en="Reference object canvas · not freeform" data-i18n-zh="对象画布参考 · 非自由拖拽">对象画布参考 · 非自由拖拽</span></span></div>
+<div class="canvas-wrap">
+<div class="canvas-graph">
+<svg aria-hidden="true" class="connections" preserveaspectratio="none" viewbox="0 0 980 560">
+<path d="M490 180 C410 215 260 228 120 270" id="lineCriteria"></path>
+<path d="M490 180 C450 235 390 260 370 302" id="lineExecution"></path>
+<path d="M490 180 C530 235 590 260 610 302" id="lineSubject"></path>
+<path d="M490 180 C570 215 720 228 860 270" id="lineEvidence"></path>
+</svg>
+<article class="canvas-node node-main selected" data-inspect="verification" tabindex="0">
+<div class="node-type"><span data-i18n-en="Verification" data-i18n-zh="验证">验证</span></div><div class="node-title"><span data-i18n-en="Login behavior" data-i18n-zh="登录行为">登录行为</span></div><div class="node-copy" id="mainNodeCopy"><span data-i18n-en="Prove the requested login criteria against a captured project state." data-i18n-zh="针对捕获的项目状态证明所要求的登录条件。">针对捕获的项目状态证明所要求的登录条件。</span></div>
+<div class="node-footer"><span class="node-status"><span class="status-dot" id="mainDot"></span><span id="mainNodeStatus"><span data-i18n-en="Ready for review" data-i18n-zh="等待检查">等待检查</span></span></span><span>·</span><span><span data-i18n-en="3 criteria" data-i18n-zh="3 条条件">3 条条件</span></span></div>
+<div class="canvas-cta"><button class="primary-btn" id="nodeReview"><span data-i18n-en="Review &amp; Verify" data-i18n-zh="检查并验证">检查并验证</span></button><button class="secondary-btn" data-inspect-click="verification"><span data-i18n-en="Details" data-i18n-zh="详情">详情</span></button></div>
+</article>
+<article class="canvas-node node-criteria" data-inspect="criteria" tabindex="0"><div class="node-type"><span data-i18n-en="Criteria" data-i18n-zh="验收条件">验收条件</span></div><div class="node-title"><span data-i18n-en="3 requirements" data-i18n-zh="3 条要求">3 条要求</span></div><div class="node-copy"><span data-i18n-en="Login succeeds, session persists, logout clears the session." data-i18n-zh="登录成功、会话保持、退出后清除会话。">登录成功、会话保持、退出后清除会话。</span></div><div class="node-footer"><span class="node-status"><span class="status-dot green"></span><span data-i18n-en="Defined" data-i18n-zh="已定义">已定义</span></span></div></article>
+<article class="canvas-node node-execution" data-inspect="execution" tabindex="0"><div class="node-type"><span data-i18n-en="Execution" data-i18n-zh="执行">执行</span></div><div class="node-title"><span data-i18n-en="Controlled test" data-i18n-zh="受控测试">受控测试</span></div><div class="node-copy">node --test tests/login.mjs</div><div class="node-footer"><span class="node-status"><span class="status-dot" id="executionDot"></span><span id="executionStatus"><span data-i18n-en="Prepared" data-i18n-zh="已准备">已准备</span></span></span></div></article>
+<article class="canvas-node node-subject" data-inspect="subject" tabindex="0"><div class="node-type"><span data-i18n-en="Project state" data-i18n-zh="项目状态">项目状态</span></div><div class="node-title"><span data-i18n-en="Current workspace" data-i18n-zh="当前工作区">当前工作区</span></div><div class="node-copy"><span data-i18n-en="main · working tree clean" data-i18n-zh="main · 工作树干净">main · 工作树干净</span></div><div class="node-footer"><span class="node-status"><span class="status-dot green"></span><span data-i18n-en="Capturable" data-i18n-zh="可捕获">可捕获</span></span></div></article>
+<article class="canvas-node node-evidence" data-inspect="evidence" tabindex="0"><div class="node-type"><span data-i18n-en="Evidence" data-i18n-zh="证据">证据</span></div><div class="node-title" id="evidenceTitle"><span data-i18n-en="Awaiting execution" data-i18n-zh="等待执行">等待执行</span></div><div class="node-copy" id="evidenceCopy"><span data-i18n-en="Evidence will appear here after controlled verification runs." data-i18n-zh="受控验证执行后，证据会显示在这里。">受控验证执行后，证据会显示在这里。</span></div><div class="node-footer"><span class="node-status"><span class="status-dot" id="evidenceDot"></span><span id="evidenceStatus"><span data-i18n-en="Pending" data-i18n-zh="等待中">等待中</span></span></span></div></article>
+<div class="canvas-note"><svg fill="none" height="13" stroke="currentColor" stroke-width="1.7" viewbox="0 0 24 24" width="13"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg><span data-i18n-en="Select any object to switch the right-side Details inspector to that context." data-i18n-zh="选择任一对象，右侧详情会切换到对应上下文。">选择任一对象，右侧详情会切换到对应上下文。</span></div>
+</div>
+</div>
+</div>
+</section>
+<section class="view" id="view-results">
+<div class="page">
+<div class="page-head"><div><h1 class="page-title"><span data-i18n-en="Result" data-i18n-zh="结果">结果</span></h1><div class="page-sub"><span data-i18n-en="Verdict, Evidence, and Receipt belong to the same traceable result." data-i18n-zh="裁决、证据与回执属于同一个可追踪结果。">裁决、证据与回执属于同一个可追踪结果。</span></div></div></div>
+<div class="result-headline">
+<div class="result-mark"><svg fill="none" height="25" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="25"><path d="M5 12l4 4L19 6"></path></svg></div>
+<div><div class="result-word">VERIFIED</div><div class="result-summary"><span data-i18n-en="All requested criteria were proven for the verified project state." data-i18n-zh="所有要求的验收条件均已针对该项目状态得到证明。">所有要求的验收条件均已针对该项目状态得到证明。</span></div></div>
+<div class="result-actions"><button class="secondary-btn" data-go="verification"><span data-i18n-en="Verify Again" data-i18n-zh="再次验证">再次验证</span></button><button class="primary-btn" id="exportBtn"><span data-i18n-en="Export" data-i18n-zh="导出">导出</span></button></div>
+</div>
+<div class="result-map">
+<div class="result-col"><h3><span data-i18n-en="Criteria" data-i18n-zh="验收条件">验收条件</span></h3><div class="criterion-row"><span class="mini-check">✓</span><span data-i18n-en="Login succeeds with valid credentials" data-i18n-zh="有效凭据可以成功登录">有效凭据可以成功登录</span></div><div class="criterion-row"><span class="mini-check">✓</span><span data-i18n-en="Session persists after redirect" data-i18n-zh="重定向后会话保持有效">重定向后会话保持有效</span></div><div class="criterion-row"><span class="mini-check">✓</span><span data-i18n-en="Logout clears the active session" data-i18n-zh="退出登录后活动会话被清除">退出登录后活动会话被清除</span></div></div>
+<div class="result-col"><h3><span data-i18n-en="Evidence" data-i18n-zh="证据">证据</span></h3><div class="evidence-list"><div class="evidence-line"><span><span data-i18n-en="Valid evidence" data-i18n-zh="有效证据">有效证据</span></span><strong><span data-i18n-en="3 items" data-i18n-zh="3 项">3 项</span></strong></div><div class="evidence-line"><span><span data-i18n-en="Freshness" data-i18n-zh="时效性">时效性</span></span><strong><span data-i18n-en="Current" data-i18n-zh="当前有效">当前有效</span></strong></div><div class="evidence-line"><span><span data-i18n-en="Bound subject" data-i18n-zh="绑定对象">绑定对象</span></span><strong>91f047e</strong></div><div class="evidence-line"><span><span data-i18n-en="Execution" data-i18n-zh="执行">执行</span></span><strong>PASS</strong></div></div></div>
+<div class="result-col"><h3><span data-i18n-en="Receipt" data-i18n-zh="回执">回执</span></h3><div class="receipt-artifact" data-inspect="receipt"><div style="font-weight:750"><span data-i18n-en="Verification Receipt" data-i18n-zh="验证回执">验证回执</span></div><div class="hash">92AB3D7F ··· 81FC4A02</div><div style="font-size:10px;color:var(--ink-3)"><span data-i18n-en="Created 14:32 · Acceptance NOT_RECORDED" data-i18n-zh="创建于 14:32 · 接受决定 NOT_RECORDED">创建于 14:32 · 接受决定 NOT_RECORDED</span></div><div style="margin-top:9px;color:var(--indigo);font-size:11px;font-weight:700"><span data-i18n-en="Open Receipt →" data-i18n-zh="打开回执 →">打开回执 →</span></div></div></div>
+</div>
+<div class="result-explanation"><h3><span data-i18n-en="Why this result?" data-i18n-zh="为什么得到这个结果？">为什么得到这个结果？</span></h3><p><span data-i18n-en="All three criteria have valid, fresh evidence bound to the verified project state. The verification completed without subject drift. VERIFIED does not record an Acceptance Decision." data-i18n-zh="三条验收条件均有有效且满足时效要求的证据，并绑定到本次验证的项目状态。验证期间未发生项目状态漂移。VERIFIED 不会自动记录 Acceptance Decision。">三条验收条件均有有效且满足时效要求的证据，并绑定到本次验证的项目状态。验证期间未发生项目状态漂移。VERIFIED 不会自动记录 Acceptance Decision。</span></p></div>
+<div class="attention" style="margin-top:0"><svg fill="none" height="17" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="17"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg><div><strong>VERIFIED ≠ ACCEPTED</strong><p><span data-i18n-en="Acceptance Decision remains NOT_RECORDED. This separation is intentional and visible in the Receipt." data-i18n-zh="Acceptance Decision 仍为 NOT_RECORDED。该边界是有意保留的，并会明确显示在回执中。">Acceptance Decision 仍为 NOT_RECORDED。该边界是有意保留的，并会明确显示在回执中。</span></p></div></div>
+</div>
+</section>
+<section class="view" id="view-environment">
+<div class="page">
+<div class="page-head"><div><h1 class="page-title"><span data-i18n-en="Environment" data-i18n-zh="环境">环境</span></h1><div class="page-sub"><span data-i18n-en="Runtime facts and verification availability for the current workspace. This is not Settings." data-i18n-zh="当前工作区的运行事实与验证可用性。它不是设置。">当前工作区的运行事实与验证可用性。它不是设置。</span></div></div><div class="page-actions"><button class="secondary-btn"><span data-i18n-en="Refresh checks" data-i18n-zh="刷新检查">刷新检查</span></button></div></div>
+<div class="env-summary"><div><div class="fact-label"><span data-i18n-en="Verification readiness" data-i18n-zh="验证就绪状态">验证就绪状态</span></div><div class="fact-value"><span data-i18n-en="Ready" data-i18n-zh="就绪">就绪</span></div><div class="fact-meta"><span data-i18n-en="Controlled verifier available" data-i18n-zh="受控验证器可用">受控验证器可用</span></div></div><div><div class="fact-label"><span data-i18n-en="Workspace" data-i18n-zh="工作区">工作区</span></div><div class="fact-value"><span data-i18n-en="Healthy" data-i18n-zh="正常">正常</span></div><div class="fact-meta"><span data-i18n-en="Git state readable" data-i18n-zh="可读取 Git 状态">可读取 Git 状态</span></div></div><div><div class="fact-label"><span data-i18n-en="Security boundary" data-i18n-zh="安全边界">安全边界</span></div><div class="fact-value"><span data-i18n-en="Process boundary" data-i18n-zh="进程边界">进程边界</span></div><div class="fact-meta"><span data-i18n-en="Not a filesystem sandbox" data-i18n-zh="不是文件系统沙箱">不是文件系统沙箱</span></div></div></div>
+<div class="section-label"><span data-i18n-en="Runtime checks" data-i18n-zh="运行环境检查">运行环境检查</span></div>
+<div class="env-table">
+<div class="env-row"><div><div class="env-name">Node.js</div><div class="env-detail"><span data-i18n-en="External trusted runtime" data-i18n-zh="外部可信运行时">外部可信运行时</span></div></div><div class="state-ready"><span data-i18n-en="READY" data-i18n-zh="就绪">就绪</span></div><div>22.14.0</div><button class="ghost-btn">›</button></div>
+<div class="env-row"><div><div class="env-name"><span data-i18n-en="Git" data-i18n-zh="Git">Git</span></div><div class="env-detail"><span data-i18n-en="Workspace repository state" data-i18n-zh="工作区仓库状态">工作区仓库状态</span></div></div><div class="state-ready"><span data-i18n-en="READY" data-i18n-zh="就绪">就绪</span></div><div>main · clean</div><button class="ghost-btn">›</button></div>
+<div class="env-row"><div><div class="env-name"><span data-i18n-en="Verification Engine" data-i18n-zh="验证引擎">验证引擎</span></div><div class="env-detail"><span data-i18n-en="Controlled node --test" data-i18n-zh="受控 node --test">受控 node --test</span></div></div><div class="state-ready"><span data-i18n-en="AVAILABLE" data-i18n-zh="可用">可用</span></div><div>shell:false · 30s timeout</div><button class="ghost-btn">›</button></div>
+<div class="env-row"><div><div class="env-name"><span data-i18n-en="Workspace Target" data-i18n-zh="工作区目标">工作区目标</span></div><div class="env-detail"><span data-i18n-en="Path and target validation" data-i18n-zh="路径与目标验证">路径与目标验证</span></div></div><div class="state-ready"><span data-i18n-en="READY" data-i18n-zh="就绪">就绪</span></div><div><span data-i18n-en="Workspace-bound" data-i18n-zh="限定在工作区内">限定在工作区内</span></div><button class="ghost-btn">›</button></div>
+</div>
+<div class="boundary"><div class="section-label"><span data-i18n-en="Security boundaries" data-i18n-zh="安全边界">安全边界</span></div><div class="boundary-grid"><div class="boundary-item"><div class="boundary-code">PROCESS_BOUNDARY_ONLY</div><div class="boundary-copy"><span data-i18n-en="Execution is constrained at the process boundary." data-i18n-zh="执行约束位于进程边界。">执行约束位于进程边界。</span></div></div><div class="boundary-item"><div class="boundary-code">NO_FILESYSTEM_SANDBOX</div><div class="boundary-copy"><span data-i18n-en="Do not interpret verification as full filesystem isolation." data-i18n-zh="不要把验证理解为完整的文件系统隔离。">不要把验证理解为完整的文件系统隔离。</span></div></div><div class="boundary-item"><div class="boundary-code">NETWORK_NOT_ENFORCED</div><div class="boundary-copy"><span data-i18n-en="Network access is not technically blocked by R2." data-i18n-zh="R2 并未在技术层面强制阻断网络访问。">R2 并未在技术层面强制阻断网络访问。</span></div></div></div></div>
+</div>
+</section>
+<section class="view" id="view-settings">
+<div class="page">
+<div class="page-head"><div><h1 class="page-title"><span data-i18n-en="Settings" data-i18n-zh="设置">设置</span></h1><div class="page-sub"><span data-i18n-en="Only user preferences and app configuration belong here; runtime environment facts do not." data-i18n-zh="这里只放用户偏好与应用配置，不承载环境运行事实。">这里只放用户偏好与应用配置，不承载环境运行事实。</span></div></div></div>
+<div class="settings-list">
+<div class="setting"><div><div class="setting-name"><span data-i18n-en="Restore last location" data-i18n-zh="恢复上次位置">恢复上次位置</span></div><div class="setting-copy"><span data-i18n-en="Restore the last-used primary view when reopening this reference prototype." data-i18n-zh="重新打开参考原型时恢复最后使用的主视图。">重新打开参考原型时恢复最后使用的主视图。</span></div></div><button aria-label="恢复上次位置" class="toggle on" id="restoreToggle"></button></div>
+<div class="setting"><div><div class="setting-name"><span data-i18n-en="Information density" data-i18n-zh="信息密度">信息密度</span></div><div class="setting-copy"><span data-i18n-en="This reference is locked to a medium-high density desktop workbench." data-i18n-zh="本参考版锁定为中高密度桌面工作台。">本参考版锁定为中高密度桌面工作台。</span></div></div><select class="select"><option><span data-i18n-en="Medium-high" data-i18n-zh="中高">中高</span></option></select></div>
+<div class="setting">
+<div>
+<div class="setting-name"><span data-i18n-en="Interface language" data-i18n-zh="界面语言">界面语言</span></div>
+<div class="setting-copy"><span data-i18n-en="Chinese is the default language; switch to English at any time." data-i18n-zh="中文为默认语言，可随时切换到 English。">中文为默认语言，可随时切换到 English。</span></div>
+</div>
+<select aria-label="界面语言" class="select" id="languageSelect">
+<option value="zh">中文</option>
+<option value="en">English</option>
+</select>
+</div><div class="setting"><div><div class="setting-name"><span data-i18n-en="Theme" data-i18n-zh="外观主题">外观主题</span></div><div class="setting-copy"><span data-i18n-en="Supports light / dark appearance with graphite gray + indigo as the brand accent." data-i18n-zh="支持浅色 / 深色主题；品牌强调色保持石墨灰 + 靛蓝。">支持浅色 / 深色主题；品牌强调色保持石墨灰 + 靛蓝。</span></div></div><select class="select" id="themeSelect"><option value="light">浅色 / Light</option><option value="dark">深色 / Dark</option></select></div>
+<div class="setting"><div><div class="setting-name"><span data-i18n-en="Reduced motion" data-i18n-zh="减少动态效果">减少动态效果</span></div><div class="setting-copy"><span data-i18n-en="Follow the system prefers-reduced-motion setting." data-i18n-zh="跟随系统 prefers-reduced-motion 设置。">跟随系统 prefers-reduced-motion 设置。</span></div></div><span style="color:var(--ink-3);font-size:11px"><span data-i18n-en="System" data-i18n-zh="跟随系统">跟随系统</span></span></div>
+<div class="setting"><div><div class="setting-name"><span data-i18n-en="Reset prototype state" data-i18n-zh="重置原型状态">重置原型状态</span></div><div class="setting-copy"><span data-i18n-en="Clear locally restored view state; next open returns to Project Desk." data-i18n-zh="清除本地视图恢复状态，下次打开回到项目工作台。">清除本地视图恢复状态，下次打开回到项目工作台。</span></div></div><button class="secondary-btn" id="resetLocalState"><span data-i18n-en="Reset" data-i18n-zh="重置">重置</span></button></div>
+</div>
+</div>
+</section>
+</main>
+<aside class="inspector" id="inspector">
+<div class="inspector-head"><span class="inspector-title"><span data-i18n-en="Details" data-i18n-zh="详情">详情</span></span><button class="inspector-close" data-title-en="Hide details" data-title-zh="收起详情" id="hideInspector" title="收起详情"><svg fill="none" height="14" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="14"><path d="M15 18l-6-6 6-6"></path></svg></button></div>
+<div class="inspector-body" id="inspectorBody"></div>
+</aside>
+<footer class="statusbar"><span class="status-item"><span class="status-dot green"></span>main · clean</span><span class="status-sep"></span><span class="status-item"><span data-i18n-en="Node 22.14 ready" data-i18n-zh="Node 22.14 就绪">Node 22.14 就绪</span></span><span class="status-sep"></span><span class="status-item"><span data-i18n-en="Verification available" data-i18n-zh="验证可用">验证可用</span></span><div class="status-time-group"><span class="status-item"><span data-i18n-en="0.1.2 concept reference" data-i18n-zh="0.1.2 概念参考">0.1.2 概念参考</span></span><span class="status-sep"></span><span class="status-time" id="localTimeItem" title=""><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg><span class="time-label" data-i18n-en="Local time" data-i18n-zh="本机时间">本机时间</span><strong id="localClock">--:--:--</strong></span><span class="status-sep"></span><span class="status-time" id="sessionTimeItem" title=""><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 2 6 4 9-2 3-4 4-4 9M16 3c0 5-2 6-4 9 2 3 4 4 4 9"></path></svg><span class="time-label" data-i18n-en="AW session" data-i18n-zh="本次使用">本次使用</span><strong id="sessionElapsed">00:00:00</strong></span></div></footer>
+</div>
+<div aria-label="检查验证" aria-modal="true" class="overlay" data-aria-label-en="Review verification" data-aria-label-zh="检查验证" id="reviewOverlay" role="dialog">
+<div class="modal">
+<div class="modal-head"><div class="modal-title"><span data-i18n-en="Review before verification" data-i18n-zh="验证前检查">验证前检查</span></div><div class="modal-copy"><span data-i18n-en="Confirm which project AW will verify, what it will execute, and which project state the result will be bound to." data-i18n-zh="确认 AW 将验证哪个项目、执行什么，以及结果将绑定到哪份项目状态。">确认 AW 将验证哪个项目、执行什么，以及结果将绑定到哪份项目状态。</span></div></div>
+<div class="modal-body"><div class="review-row"><span><span data-i18n-en="Workspace" data-i18n-zh="工作区">工作区</span></span><strong>agent-workbench / main</strong></div><div class="review-row"><span><span data-i18n-en="Criteria" data-i18n-zh="验收条件">验收条件</span></span><strong><span data-i18n-en="3 login behavior requirements" data-i18n-zh="3 条登录行为要求">3 条登录行为要求</span></strong></div><div class="review-row"><span><span data-i18n-en="Execution" data-i18n-zh="执行">执行</span></span><code>node --test tests/login.mjs</code></div><div class="review-row"><span><span data-i18n-en="Project state" data-i18n-zh="项目状态">项目状态</span></span><strong><span data-i18n-en="Capture immediately before execution" data-i18n-zh="在执行前立即捕获">在执行前立即捕获</span></strong></div><div class="review-row"><span><span data-i18n-en="Boundary" data-i18n-zh="边界">边界</span></span><strong>PROCESS_BOUNDARY_ONLY</strong></div></div>
+<div class="modal-foot"><button class="secondary-btn" id="cancelReview"><span data-i18n-en="Back" data-i18n-zh="返回">返回</span></button><button class="primary-btn" id="confirmRun"><span data-i18n-en="Confirm &amp; Verify" data-i18n-zh="确认并验证">确认并验证</span></button></div>
+</div>
+</div>
+<div aria-label="命令面板" aria-modal="true" class="overlay" data-aria-label-en="Command palette" data-aria-label-zh="命令面板" id="paletteOverlay" role="dialog">
+<div class="modal palette"><input autocomplete="off" class="palette-search" data-placeholder-en="Search commands…" data-placeholder-zh="搜索命令…" id="paletteInput" placeholder="搜索命令…"/><div class="palette-list" id="paletteList"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const app=$('#app');
+const views=['overview','verification','results','environment','settings'];
+let currentView='overview';
+let runPhase='ready';
+let restoreLast=true;
+let currentLang='zh';
+let currentTheme='light';
+const awSessionStartedAt=performance.now();
+let clockTimer=null;
+
+const storageGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const storageSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const storageRemove=k=>{try{localStorage.removeItem(k)}catch{}};
+const tr=(zh,en)=>currentLang==='zh'?zh:en;
+
+const icons={
+ overview:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>',
+ verification:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12l4 4L19 6"/><path d="M4 4h16v16H4z"/></svg>',
+ results:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+ environment:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+ settings:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M4 12h2M18 12h2M12 4v2M12 18v2"/></svg>'
+};
+
+function inspectorData(){
+  return {
+    workspace:{
+      kicker:tr('工作区','Workspace'),title:'agent-workbench',
+      rows:[[tr('分支','Branch'),'main'],[tr('Git 状态','Git state'),tr('干净','Clean')],[tr('提交','Commit'),'91f047e'],[tr('环境','Environment'),tr('就绪','Ready')],[tr('验证','Verification'),tr('可用','Available')]],
+      extra:tr('工作区是项目上下文，不等于一次验证。','Workspace is the project context; it is not the same thing as a Verification.')
+    },
+    verification:{
+      kicker:tr('验证','Verification'),title:tr('登录行为','Login behavior'),
+      rows:[[tr('状态','State'),runPhase==='ready'?tr('等待检查','Ready for review'):runPhase==='running'?tr('运行中','Running'):'VERIFIED'],[tr('验收条件','Criteria'),tr('已定义 3 条','3 defined')],[tr('执行','Execution'),tr('受控 node --test','Controlled node --test')],[tr('项目状态','Project state'),tr('执行时捕获','Capture on run')]],
+      extra:tr('当前对象由验收条件、执行、项目状态与证据组成。','The current object is composed of Criteria, Execution, Project State, and Evidence.')
+    },
+    criteria:{
+      kicker:tr('验收条件','Criteria'),title:tr('3 条要求','3 requirements'),
+      rows:[['1',tr('登录成功','Login succeeds')],['2',tr('会话保持','Session persists')],['3',tr('退出清除会话','Logout clears session')],[tr('状态','Status'),tr('已定义','Defined')]],
+      extra:tr('内部 ruleId / policyDigest 默认隐藏。','Internal ruleId / policyDigest values are hidden by default.')
+    },
+    execution:{
+      kicker:tr('执行','Execution'),title:tr('受控测试','Controlled test'),
+      rows:[[tr('命令','Command'),'node --test'],[tr('目标','Target'),'tests/login.mjs'],['Shell','false'],[tr('超时','Timeout'),tr('30 秒','30 seconds')],[tr('状态','State'),runPhase==='running'?tr('运行中','Running'):runPhase==='verified'?'PASS':tr('已准备','Prepared')]],
+      extra:tr('只允许当前受控 Node verification recipe。','Only the current controlled Node verification recipe is allowed.')
+    },
+    subject:{
+      kicker:tr('项目状态','Project state'),title:tr('当前工作区','Current workspace'),
+      rows:[[tr('分支','Branch'),'main'],[tr('工作树','Working tree'),tr('干净','Clean')],[tr('捕获','Capture'),tr('执行前','Before execution')],[tr('变更防护','Change guard'),tr('已启用','Enabled')]],
+      extra:tr('结果只对验证期间绑定的项目状态成立。','The result is valid only for the project state bound during verification.')
+    },
+    evidence:{
+      kicker:tr('证据','Evidence'),
+      title:runPhase==='verified'?tr('3 项有效证据','3 valid items'):runPhase==='running'?tr('正在收集证据','Collecting evidence'):tr('等待执行','Awaiting execution'),
+      rows:[[tr('来源','Source'),'node --test'],[tr('时效性','Freshness'),runPhase==='verified'?tr('当前有效','Current'):tr('等待中','Pending')],[tr('绑定对象','Bound subject'),runPhase==='verified'?'91f047e':tr('等待中','Pending')],[tr('结果','Outcome'),runPhase==='verified'?tr('有效','Valid'):tr('等待中','Pending')]],
+      extra:tr('技术详情可进一步查看 Evidence Digest、Subject Digest 和 Decision Trace。','Technical details can expose the Evidence Digest, Subject Digest, and Decision Trace.')
+    },
+    receipt:{
+      kicker:tr('回执','Receipt'),title:'92AB3D7F ··· 81FC4A02',
+      rows:[[tr('裁决','Verdict'),'VERIFIED'],[tr('对象','Subject'),'91f047e'],[tr('验收条件','Criteria'),'3 / 3'],[tr('接受决定','Acceptance'),'NOT_RECORDED'],[tr('创建时间','Created'),'14:32']],
+      extra:tr('回执是本次验证的正式可追踪结果，不只是一个下载文件。','The Receipt is the formal traceable result of this Verification, not just a downloadable file.')
+    }
+  };
+}
+
+function pad2(n){return String(n).padStart(2,'0')}
+function formatElapsed(ms){
+  const total=Math.max(0,Math.floor(ms/1000));
+  const hours=Math.floor(total/3600);
+  const minutes=Math.floor((total%3600)/60);
+  const seconds=total%60;
+  return `${String(hours).padStart(2,'0')}:${pad2(minutes)}:${pad2(seconds)}`;
+}
+function updateLiveTime(){
+  const now=new Date();
+  const clock=$('#localClock');
+  const elapsed=$('#sessionElapsed');
+  if(clock){
+    clock.textContent=`${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+    const locale=currentLang==='zh'?'zh-CN':'en-GB';
+    const full=now.toLocaleString(locale,{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    $('#localTimeItem').title=tr(`本机时间：${full}`,`Local computer time: ${full}`);
+  }
+  if(elapsed){
+    const value=formatElapsed(performance.now()-awSessionStartedAt);
+    elapsed.textContent=value;
+    $('#sessionTimeItem').title=tr(`本次打开 AW 已使用 ${value}`,`AW has been open for ${value} this session`);
+  }
+}
+function startLiveTime(){
+  if(clockTimer) clearInterval(clockTimer);
+  updateLiveTime();
+  clockTimer=setInterval(updateLiveTime,1000);
+}
+
+function applyLanguage(){
+  document.documentElement.lang=currentLang==='zh'?'zh-CN':'en';
+  $$('[data-i18n-zh]').forEach(el=>{el.textContent=currentLang==='zh'?el.dataset.i18nZh:el.dataset.i18nEn});
+  $$('[data-tip-zh]').forEach(el=>{el.dataset.tip=currentLang==='zh'?el.dataset.tipZh:el.dataset.tipEn});
+  $$('[data-title-zh]').forEach(el=>{el.title=currentLang==='zh'?el.dataset.titleZh:el.dataset.titleEn});
+  $$('[data-aria-label-zh]').forEach(el=>{el.setAttribute('aria-label',currentLang==='zh'?el.dataset.ariaLabelZh:el.dataset.ariaLabelEn)});
+  $$('[data-placeholder-zh]').forEach(el=>{el.placeholder=currentLang==='zh'?el.dataset.placeholderZh:el.dataset.placeholderEn});
+  $('#langToggle').textContent=currentLang==='zh'?'中 / EN':'EN / 中';
+  $('#languageSelect').value=currentLang;
+  document.title=currentLang==='zh'?'Agent Workbench · 0.1.2 界面参考':'Agent Workbench · 0.1.2 UI Reference';
+  updateLiveTime();
+  setRunPhase(runPhase,{silent:true});
+  showInspector(currentView==='results'?'receipt':currentView==='verification'?'verification':'workspace');
+  if($('#paletteOverlay').classList.contains('open')) renderPalette($('#paletteInput').value);
+}
+
+function setTheme(theme,{persist=true}={}){
+  currentTheme=theme==='dark'?'dark':'light';
+  document.documentElement.dataset.theme=currentTheme;
+  $('#themeSelect').value=currentTheme;
+  $('#themeToggle').title=tr(currentTheme==='light'?'切换到深色主题':'切换到浅色主题',currentTheme==='light'?'Switch to dark theme':'Switch to light theme');
+  $('#themeToggle').setAttribute('aria-label',$('#themeToggle').title);
+  $('#themeIcon').outerHTML=currentTheme==='light'
+    ? '<svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+    : '<svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2z"/></svg>';
+  if(persist) storageSet('aw-ui-ref-theme-v3',currentTheme);
+}
+
+function showInspector(type='workspace'){
+  app.classList.remove('inspector-hidden');
+  const all=inspectorData();
+  const d=all[type]||all.workspace;
+  $('#inspectorBody').innerHTML=`
+    <section class="inspect-section"><div class="inspect-kicker">${d.kicker}</div><div class="inspect-title">${d.title}</div>${d.rows.map(([a,b])=>`<div class="inspect-row"><span>${a}</span><span>${b}</span></div>`).join('')}</section>
+    <section class="inspect-section"><div class="inspect-kicker">${tr('上下文','Context')}</div><div style="font-size:11px;color:var(--ink-2);line-height:1.55">${d.extra}</div></section>
+    ${type==='evidence'||type==='receipt'?`<section class="inspect-section"><div class="inspect-kicker">${tr('高级详情','Advanced')}</div><div class="inspect-row"><span>Subject Digest</span><code>8ac7…f12e</code></div><div class="inspect-row"><span>Policy Digest</span><code>b81e…0a9c</code></div><div class="inspect-row"><span>${tr('规则','Rule')}</span><code>criterion.login.pass</code></div><button class="inspect-action" id="decisionTraceBtn">${tr('打开 Decision Trace','Open Decision Trace')}</button></section>`:''}`;
+  const trace=$('#decisionTraceBtn');
+  if(trace) trace.addEventListener('click',()=>toast(tr('此参考版仅用高级详情表示 Decision Trace。','Decision Trace is represented as an advanced detail in this reference.')));
+}
+
+function setView(name,{persist=true}={}){
+  if(!views.includes(name)) name='overview';
+  currentView=name;
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));
+  $$('.nav-item[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===name));
+  if(persist && restoreLast) storageSet('aw-ui-ref-last-view-v3',name);
+  showInspector(name==='results'?'receipt':name==='verification'?'verification':'workspace');
+  $('#main').scrollTop=0;
+}
+
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function setSelectedNode(el){$$('.canvas-node').forEach(n=>n.classList.remove('selected'));if(el)el.classList.add('selected')}
+
+$('#railToggle').addEventListener('click',()=>app.classList.toggle('rail-expanded'));
+$('#hideInspector').addEventListener('click',()=>app.classList.add('inspector-hidden'));
+$('#showInspector').addEventListener('click',()=>showInspector(currentView==='results'?'receipt':currentView==='verification'?'verification':'workspace'));
+$$('.nav-item[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.go)));
+$$('[data-inspect]').forEach(el=>el.addEventListener('click',()=>{if(el.classList.contains('canvas-node'))setSelectedNode(el);showInspector(el.dataset.inspect)}));
+$$('[data-inspect-click]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();showInspector(el.dataset.inspectClick)}));
+
+function openReview(){if(runPhase==='running')return;$('#reviewOverlay').classList.add('open')}
+$('#reviewRun').addEventListener('click',openReview);
+$('#nodeReview').addEventListener('click',e=>{e.stopPropagation();openReview()});
+$('#cancelReview').addEventListener('click',()=>$('#reviewOverlay').classList.remove('open'));
+$('#reviewOverlay').addEventListener('click',e=>{if(e.target.id==='reviewOverlay')$('#reviewOverlay').classList.remove('open')});
+
+function setRunPhase(phase,{silent=false}={}){
+  runPhase=phase;
+  const main=$('.node-main'),state=$('#runState'),mainDot=$('#mainDot'),exDot=$('#executionDot'),evDot=$('#evidenceDot');
+  [mainDot,exDot,evDot].forEach(d=>d.className='status-dot');
+  $$('.connections path').forEach(p=>p.classList.remove('active'));
+  main.classList.remove('run-pulse');
+  if(phase==='ready'){
+    state.innerHTML=`<span class="badge-dot" style="background:#8d95a3"></span>${tr('等待检查','Ready for review')}`;
+    $('#mainNodeStatus').textContent=tr('等待检查','Ready for review');
+    $('#mainNodeCopy').textContent=tr('针对捕获的项目状态证明所要求的登录条件。','Prove the requested login criteria against a captured project state.');
+    $('#executionStatus').textContent=tr('已准备','Prepared');
+    $('#evidenceStatus').textContent=tr('等待中','Pending');
+    $('#evidenceTitle').textContent=tr('等待执行','Awaiting execution');
+    $('#evidenceCopy').textContent=tr('受控验证执行后，证据会显示在这里。','Evidence will appear here after controlled verification runs.');
+  }else if(phase==='running'){
+    state.innerHTML=`<span class="badge-dot" style="background:var(--indigo)"></span>${tr('验证运行中','Verification running')}`;
+    mainDot.classList.add('indigo');exDot.classList.add('indigo');main.classList.add('run-pulse');
+    $('#mainNodeStatus').textContent=tr('运行中','Running');
+    $('#mainNodeCopy').textContent=tr('正在捕获项目状态、运行受控验证并评估证据。','Capturing project state, running controlled verification, and evaluating evidence.');
+    $('#executionStatus').textContent=tr('运行中','Running');
+    $('#evidenceStatus').textContent=tr('收集中','Collecting');
+    $('#evidenceTitle').textContent=tr('正在收集证据','Collecting evidence');
+    $('#evidenceCopy').textContent=tr('正在把有效证据绑定到捕获的项目状态。','Valid evidence is being bound to the captured project state.');
+    $('#lineExecution').classList.add('active');$('#lineSubject').classList.add('active');
+  }else if(phase==='verified'){
+    state.innerHTML='<span class="badge-dot"></span>VERIFIED';
+    mainDot.classList.add('green');exDot.classList.add('green');evDot.classList.add('green');
+    $('#mainNodeStatus').textContent='VERIFIED';
+    $('#mainNodeCopy').textContent=tr('所有要求的验收条件均已针对该项目状态得到证明。','All requested criteria were proven for the verified project state.');
+    $('#executionStatus').textContent='PASS';
+    $('#evidenceStatus').textContent=tr('3 项有效','3 valid');
+    $('#evidenceTitle').textContent=tr('3 项有效证据','3 valid evidence items');
+    $('#evidenceCopy').textContent=tr('满足时效要求的证据已绑定到项目状态 91f047e。','Fresh evidence is bound to project state 91f047e.');
+    $$('.connections path').forEach(p=>p.classList.add('active'));
+  }
+  if(!silent && currentView==='verification') showInspector('verification');
+}
+
+$('#confirmRun').addEventListener('click',()=>{
+  $('#reviewOverlay').classList.remove('open');setRunPhase('running');showInspector('execution');toast(tr('验证已开始','Verification started'));
+  setTimeout(()=>{$('#lineEvidence').classList.add('active');$('#evidenceDot').classList.add('indigo');showInspector('evidence')},1100);
+  setTimeout(()=>{setRunPhase('verified');showInspector('verification');toast(tr('验证完成 · VERIFIED','Verification complete · VERIFIED'))},2600);
+});
+$('#resetRun').addEventListener('click',()=>{setRunPhase('ready');showInspector('verification');toast(tr('参考验证已重置','Reference run reset'))});
+
+function commands(){
+  return [
+    [tr('总览','Overview'),'overview',tr('打开项目工作台','Project Desk')],
+    [tr('验证','Verification'),'verification',tr('打开验证对象画布','Open verification canvas')],
+    [tr('结果','Results'),'results',tr('打开最近结果与回执','Open latest result and Receipt')],
+    [tr('环境','Environment'),'environment',tr('检查运行环境就绪状态','Check runtime readiness')],
+    [tr('设置','Settings'),'settings',tr('打开偏好设置','Open preferences')],
+    [tr('新建验证','New Verification'),'verification',tr('从当前工作区开始','Start from current workspace')]
+  ];
+}
+function renderPalette(filter=''){
+  const f=filter.toLowerCase();
+  const list=commands().filter(c=>(c[0]+' '+c[2]).toLowerCase().includes(f));
+  $('#paletteList').innerHTML=list.map(c=>`<div class="palette-item" data-command="${c[1]}">${icons[c[1]]||icons.verification}<span><strong>${c[0]}</strong><br><span style="font-size:10px;color:var(--ink-3)">${c[2]}</span></span><small>Enter</small></div>`).join('')||`<div style="padding:18px;color:var(--ink-3)">${tr('没有匹配的命令','No matching commands')}</div>`;
+  $$('.palette-item').forEach(i=>i.addEventListener('click',()=>{setView(i.dataset.command);closePalette()}));
+}
+function openPalette(){renderPalette();$('#paletteOverlay').classList.add('open');setTimeout(()=>$('#paletteInput').focus(),0)}
+function closePalette(){$('#paletteOverlay').classList.remove('open');$('#paletteInput').value=''}
+$('#openPalette').addEventListener('click',openPalette);
+$('#paletteOverlay').addEventListener('click',e=>{if(e.target.id==='paletteOverlay')closePalette()});
+$('#paletteInput').addEventListener('input',e=>renderPalette(e.target.value));
+
+$('#langToggle').addEventListener('click',()=>{
+  currentLang=currentLang==='zh'?'en':'zh';
+  storageSet('aw-ui-ref-lang-v3',currentLang);
+  applyLanguage();
+  toast(currentLang==='zh'?'已切换为中文':'Switched to English');
+});
+$('#themeToggle').addEventListener('click',()=>{
+  setTheme(currentTheme==='light'?'dark':'light');
+  toast(tr(currentTheme==='dark'?'已切换为深色主题':'已切换为浅色主题',currentTheme==='dark'?'Switched to dark theme':'Switched to light theme'));
+});
+$('#languageSelect').addEventListener('change',e=>{
+  currentLang=e.target.value==='en'?'en':'zh';storageSet('aw-ui-ref-lang-v3',currentLang);applyLanguage();
+});
+$('#themeSelect').addEventListener('change',e=>setTheme(e.target.value));
+
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette()}
+  if(e.key==='Escape'){closePalette();$('#reviewOverlay').classList.remove('open')}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();app.classList.toggle('rail-expanded')}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='l'){e.preventDefault();$('#langToggle').click()}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='d'){e.preventDefault();$('#themeToggle').click()}
+});
+
+$('#exportBtn').addEventListener('click',()=>toast(tr('仅供参考：导出操作尚未连接 AW 后端。','Reference only: export actions are not connected to the AW backend.')));
+$('#restoreToggle').addEventListener('click',e=>{
+  e.currentTarget.classList.toggle('on');restoreLast=e.currentTarget.classList.contains('on');
+  toast(restoreLast?tr('已启用上次位置恢复','Last-location restore enabled'):tr('已关闭上次位置恢复','Last-location restore disabled'));
+});
+$('#resetLocalState').addEventListener('click',()=>{
+  storageRemove('aw-ui-ref-last-view-v3');setView('overview',{persist:false});toast(tr('原型视图状态已清除','Prototype view state cleared'));
+});
+
+currentLang=storageGet('aw-ui-ref-lang-v3')==='en'?'en':'zh';
+currentTheme=storageGet('aw-ui-ref-theme-v3')==='dark'?'dark':'light';
+setTheme(currentTheme,{persist:false});
+applyLanguage();
+startLiveTime();
+
+const saved=storageGet('aw-ui-ref-last-view-v3');
+if(saved&&views.includes(saved)) setView(saved,{persist:false}); else setView('overview',{persist:false});
+setRunPhase('ready',{silent:true});
+</script>
+</body>
+</html>

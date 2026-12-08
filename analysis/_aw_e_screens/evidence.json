@@ -1,0 +1,104 @@
+{
+  "steps": [
+    {
+      "step": "VERIFIED",
+      "verdict": true,
+      "next": true,
+      "notRecorded": true,
+      "vna": true,
+      "fonts": {
+        "body": "16px",
+        "td": "14px",
+        "th": "11px",
+        "h3": "12px",
+        "status": "11px",
+        "btn": "16px"
+      }
+    },
+    {
+      "step": "FAILED",
+      "verdict": true,
+      "why": true,
+      "next": true
+    },
+    {
+      "step": "CANCELLED",
+      "verdict": true,
+      "cancelled": true,
+      "next": true
+    },
+    {
+      "step": "SUBJECT_CHANGED",
+      "verdict": true,
+      "changed": true
+    },
+    {
+      "step": "REJECTED",
+      "rejected": true,
+      "stale": true
+    },
+    {
+      "step": "themes",
+      "dark": "dark"
+    },
+    {
+      "step": "EN",
+      "hasChinese": false,
+      "hasCriterionEN": false
+    },
+    {
+      "step": "keyboard",
+      "paletteOpen": true,
+      "railCollapsedWidth": 52
+    },
+    {
+      "step": "reducedMotion",
+      "renders": true
+    },
+    {
+      "step": "window",
+      "w": 1440,
+      "h": 900,
+      "hOverflow": false,
+      "clientW": 1426,
+      "status": "PASS"
+    },
+    {
+      "step": "window",
+      "w": 1200,
+      "h": 750,
+      "hOverflow": false,
+      "clientW": 1186,
+      "status": "PASS"
+    },
+    {
+      "step": "window",
+      "w": 960,
+      "h": 700,
+      "hOverflow": false,
+      "clientW": 946,
+      "status": "PASS"
+    },
+    {
+      "step": "window",
+      "w": 900,
+      "h": 700,
+      "hOverflow": false,
+      "clientW": 886,
+      "status": "PASS"
+    },
+    {
+      "step": "window",
+      "w": 800,
+      "h": 700,
+      "hOverflow": false,
+      "clientW": 886,
+      "status": "PASS"
+    },
+    {
+      "step": "simulatedZoom",
+      "zoom": 1.25,
+      "hOverflow": false
+    }
+  ]
+}

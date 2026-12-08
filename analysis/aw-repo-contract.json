@@ -1,0 +1,8 @@
+{
+  "title": "AW production build intact",
+  "goal": "Verify the Agent Workbench repository has a complete, non-trivial production build output",
+  "allowedPaths": ["out", "scripts"],
+  "forbiddenPaths": [".git", "node_modules", "dist", "dist-0.1.2"],
+  "acceptanceCriteria": ["The out/main and out/renderer build artifacts exist and are non-trivial"],
+  "knownRisks": ["Checks build presence, not runtime behavior"]
+}

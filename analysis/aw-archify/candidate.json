@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Agent Workbench 运行时架构",
+    "locale": "zh-CN",
+    "output": "AW-architecture.html",
+    "quality_profile": "showcase",
+    "viewBox": [1350, 760]
+  },
+  "components": [
+    { "id": "renderer", "type": "frontend", "label": "Desktop Renderer", "sublabel": "验收 UI", "pos": [120, 60], "size": [150, 70] },
+    { "id": "preload", "type": "security", "label": "Preload", "sublabel": "权限白名单", "pos": [400, 60], "size": [140, 70] },
+    { "id": "main", "type": "backend", "label": "Desktop Main", "sublabel": "Electron 主进程", "pos": [680, 60], "size": [150, 70] },
+    { "id": "cli", "type": "backend", "label": "CLI", "sublabel": "无头入口", "pos": [120, 290], "size": [130, 70] },
+    { "id": "engine", "type": "backend", "label": "Verification Engine", "sublabel": "受控验证核心", "pos": [680, 290], "size": [170, 90] },
+    { "id": "workspace", "type": "backend", "label": "Workspace Foundation", "sublabel": "会话工作区", "pos": [120, 530], "size": [150, 70] },
+    { "id": "shared", "type": "backend", "label": "Shared Contracts", "sublabel": "契约/裁决/回执", "pos": [400, 530], "size": [150, 70] },
+    { "id": "utils", "type": "backend", "label": "Utils", "sublabel": "路径/安全/摘要", "pos": [680, 530], "size": [140, 70] },
+    { "id": "git", "type": "external", "label": "Git", "sublabel": "仓库证据", "pos": [1000, 100], "size": [130, 70] },
+    { "id": "node", "type": "external", "label": "Trusted Node", "sublabel": "受控执行运行时", "pos": [1000, 320], "size": [140, 70] },
+    { "id": "fs", "type": "external", "label": "Workspace Files", "sublabel": "受限文件系统", "pos": [1000, 540], "size": [140, 70] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Agent Workbench（Electron 应用）", "wraps": ["renderer", "preload", "main", "cli", "engine", "workspace", "shared", "utils"] },
+    { "kind": "security-group", "label": "Preload 权限隔离", "wraps": ["preload"] }
+  ],
+  "connections": [
+    { "id": "cli-engine", "from": "cli", "to": "engine", "label": "无头调用", "fromSide": "right", "toSide": "left" },
+    { "id": "renderer-preload", "from": "renderer", "to": "preload", "label": "白名单 API" },
+    { "id": "preload-main", "from": "preload", "to": "main", "label": "contextBridge" },
+    { "id": "main-engine", "from": "main", "to": "engine", "label": "调用验证核心", "variant": "emphasis", "fromSide": "bottom", "toSide": "top" },
+    { "id": "engine-workspace", "from": "engine", "to": "workspace", "label": "会话工作区", "fromSide": "left", "toSide": "right" },
+    { "id": "engine-shared", "from": "engine", "to": "shared", "label": "读取契约/裁决", "fromSide": "left", "toSide": "right" },
+    { "id": "engine-utils", "from": "engine", "to": "utils", "label": "路径/安全", "fromSide": "bottom", "toSide": "top" },
+    { "id": "engine-git", "from": "engine", "to": "git", "label": "git 证据", "fromSide": "right", "toSide": "left" },
+    { "id": "engine-fs", "from": "engine", "to": "fs", "label": "受限文件", "fromSide": "right", "toSide": "left" },
+    { "id": "engine-node", "from": "engine", "to": "node", "label": "受控执行（可信 Node）", "variant": "security", "fromSide": "right", "toSide": "left" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "权限分层", "items": ["Renderer → Preload 白名单 → Main → Engine", "Preload 隔离 Renderer 与 Node/系统 API"] },
+    { "dot": "emerald", "title": "验证核心", "items": ["Engine 负责受控验证：git 证据、受限文件访问、受控执行", "Shared 提供契约/裁决/回执类型"] },
+    { "dot": "rose", "title": "入口", "items": ["Desktop Main（Electron）与 CLI 无头入口共用 Engine", "只有可信 Node 执行受控动作"] }
+  ]
+}

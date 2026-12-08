@@ -1,0 +1,131 @@
+{
+  "steps": [
+    {
+      "step": "workspace",
+      "hasTerminal": false,
+      "hasProvider": false,
+      "hasClaude": false,
+      "hasFileBrowser": false,
+      "headings": [
+        "项目工作台",
+        "环境",
+        "验证就绪"
+      ],
+      "fonts": {
+        "body": "16px",
+        "h1": "20px",
+        "h2": "14px",
+        "h3": null,
+        "statusBar": "11px",
+        "tableTh": null,
+        "tableTd": null,
+        "badge": null,
+        "sidebarItem": null,
+        "btn": "16px",
+        "input": null,
+        "label": null
+      }
+    },
+    {
+      "step": "review",
+      "fonts": {
+        "body": "16px",
+        "h1": "20px",
+        "h2": "16px",
+        "h3": "13px",
+        "statusBar": "11px",
+        "tableTh": "12px",
+        "tableTd": "14px",
+        "badge": null,
+        "sidebarItem": null,
+        "btn": "16px",
+        "input": null,
+        "label": null
+      },
+      "text": "执行预览\n\n确认前请核对：将验证什么、以什么命令验证、在什么边界内执行。一次确认后执行，不可重放。\n\n将验证什么 — SUBJECT / 观察\n✓\n范围检查：合规\n修改 1 · 禁止 0 · 范围外 0\n\n范围检查不等于功能验证：还不能确认任务已经完成。尚未运行功能验证命令。\n\n路径\t分类\nsrc/allowed.txt\t允许\n执行预览\n固定命令\nnode --test test/passing.test.mjs\n测试路径\ntest/passing.test.mjs\n可执行文件\n可信 node.exe\n参数\n--test test/passing.test.mjs\n工作目录\nworkspace\n超时\n30s\n环境配置\nallowlist-v1\n过期时间\n2026/8/10 16:56:06\n实际隔离边界\nPROCESS_BOUNDARY_ONLY\nNO_FILESYSTEM_SANDBOX"
+    },
+    {
+      "step": "verifyRunning",
+      "error": "running state not captured fast enough"
+    },
+    {
+      "step": "resultVerified",
+      "hasVerdict": true,
+      "hasNext": true,
+      "hasLedger": false,
+      "hasNotRecorded": true,
+      "hasVerifiedNotAccepted": true,
+      "fonts": {
+        "body": "16px",
+        "h1": "20px",
+        "h2": null,
+        "h3": "12px",
+        "statusBar": "11px",
+        "tableTh": "11px",
+        "tableTd": "14px",
+        "badge": null,
+        "sidebarItem": null,
+        "btn": "16px",
+        "input": null,
+        "label": null
+      }
+    },
+    {
+      "step": "inspectorSelection",
+      "rowCount": 1,
+      "evCount": 1,
+      "changed": false
+    },
+    {
+      "step": "environment",
+      "fonts": {
+        "body": "16px",
+        "h1": null,
+        "h2": null,
+        "h3": "14px",
+        "statusBar": "11px",
+        "tableTh": null,
+        "tableTd": null,
+        "badge": null,
+        "sidebarItem": null,
+        "btn": "16px",
+        "input": null,
+        "label": null
+      },
+      "bodyHead": "工作区\n验证\n环境\n设置\n收起导航\nAW\nAgent Workbench\n/ 环境\nworkspace\nCtrl K\n中 / EN\n🔍\n环境就绪检查\n↻ 重新检查\n\n✗ 未就绪 — 请先修复错误\n\n5项通过, 1项警告, 3项错误\n\n✗\nNode.js — 未找到\n✗\nnpm — 未找到\n✗\nClaude CLI — 未安装\n✓\n环境变量 — 干净 — 未检测到 Anthropic 环境变量\n✓\nWindows 注册表 — 干净 — 注册表中未检测到 Anthropic 值\n✓\nsettings.json 环境配置 — 干净 — settings.json env 段为空\n\n为空\n\n⚠\nAP"
+    },
+    {
+      "step": "settings",
+      "hasProvider": false,
+      "hasClaude": false,
+      "fonts": {
+        "body": "16px",
+        "h1": null,
+        "h2": "12px",
+        "h3": "14px",
+        "statusBar": "11px",
+        "tableTh": null,
+        "tableTd": null,
+        "badge": null,
+        "sidebarItem": null,
+        "btn": "16px",
+        "input": null,
+        "label": null
+      }
+    },
+    {
+      "step": "darkTheme",
+      "dataTheme": "dark"
+    },
+    {
+      "step": "fatal",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('navigation', { name: 'Primary' }).getByRole('button', { name: '工作区' })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" class=\"relative w-full flex items-center transition-colors\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"flex-1\"></div> from <div role=\"presentation\" class=\"absolute inset-0 z-40 flex\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <div class=\"flex-1\"></div> from <div role=\"presentation\" class=\"absolute inset-0 z-40 flex\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <div class=\"flex-1\"></div> from <div role=\"presentation\" class=\"absolute inset-0 z-40 flex\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+    },
+    {
+      "step": "resultFailed",
+      "hasFailed": true,
+      "hasNext": true,
+      "hasReasons": true
+    }
+  ]
+}
